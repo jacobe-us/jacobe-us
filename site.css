@@ -56,6 +56,7 @@ footer { padding: clamp(2.5rem, 5vw, 4rem) var(--pad); display: flex; flex-wrap:
 
 /* Lab building blocks */
 .win { margin-top: 1.75rem; background: #fff; border-radius: 12px; box-shadow: 0 20px 44px -26px #0d1452; font-size: 1rem; line-height: 1.45; overflow: hidden; }
+.win:focus { outline: none; }
 .win h3 { font: 600 1.1rem/1.3 "Instrument Sans", system-ui, sans-serif; }
 .bar { background: var(--ink); color: #fff; padding: .7rem 1.1rem; display: flex; flex-wrap: wrap; gap: .3rem 1.5rem; justify-content: space-between; align-items: center; }
 .bar :focus-visible { outline-color: #fff; }

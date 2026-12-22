@@ -30,24 +30,24 @@
 <main>
 <div class="labs">
   <section>
-    <h2>Keep the school running on two hosts</h2>
-    <p class="lead">Each host has 64 GB of memory. Fail host A and see whether host B can carry everything. If it can’t, work out what to change before it happens again.</p>
+    <h2>Test capacity after a host failure</h2>
+    <p class="lead">Each host has 64 GB of memory and keeps 4 GB for itself. This is a failover cluster on shared storage, so machines can restart on the other host. Fail host A and see what doesn’t fit, then work out what to change. The model checks memory only.</p>
     <div class="win" id="hosts"></div>
   </section>
   <section>
-    <h2>Look after a cloud server</h2>
-    <p class="lead">This one starts out exposed and running all night. Fix both without losing the ability to manage it.</p>
+    <h2>Secure a cloud server</h2>
+    <p class="lead">This one starts out exposed and running all night. Fix both without locking yourself out.</p>
     <div class="win" id="cloud"></div>
   </section>
 </div>
 <section class="work notes">
   <h2>Notes on servers and cloud</h2>
   <div class="jobs">
-    <article class="job"><h3>Can one host carry the load?</h3><div><p>Two hosts protect you only if either one can run everything that matters. Add up the memory of the machines you can’t live without and keep that below what one host has free. Decide the restart order ahead of time: domain controllers, then DNS and DHCP, then files, then everything else.</p></div></article>
-    <article class="job"><h3>A checkpoint is not a backup</h3><div><p>A checkpoint lives on the same storage as the machine, so it’s lost along with it. Take one before a risky change, then remove it within a day or two. Left alone, it keeps growing and slows the disk.</p><p>For a real backup keep three copies, on two kinds of storage, with one offsite and one that can’t be altered. Test a restore on a schedule.</p></div></article>
+    <article class="job"><h3>Can one host carry the load?</h3><div><p>Two hosts protect you only if either one can run everything that matters. Add up the memory of the machines you can’t live without, and keep that below what one host can give after its own reserve. Then check processor load, storage, licensing and cluster quorum too. Restarting on another host only works if it can reach the same disks, through shared storage or replication.</p><p>Agree the restart order with the school ahead of time. Start with whatever other services depend on, which is usually sign-in and DNS.</p></div></article>
+    <article class="job"><h3>A checkpoint is not a backup</h3><div><p>A checkpoint depends on the machine’s own disk files, so it’s no help if those are lost. Take one before a risky change, then remove it within a day or two. Left alone, it keeps growing and can slow the disk.</p><p>For a real backup keep three copies, on two kinds of storage, with one offsite and one that can’t be altered. Test a restore on a schedule.</p></div></article>
     <article class="job"><h3>Be careful with domain controllers</h3><div><p>Run at least two, on different hosts. Current Windows Server versions can detect a rollback on supported hypervisors, but reverting a domain controller is still the wrong way to undo a change. Use the AD Recycle Bin or a proper restore.</p></div></article>
-    <article class="job"><h3>Stopped isn’t always free</h3><div><p>If you shut an Azure machine down from inside Windows, it’s “Stopped” and still billed for compute. Stop it from the portal or the command line and it becomes “Stopped (deallocated)”. You then pay for the disk but not the compute.</p><pre>az vm deallocate --resource-group rg-lab --name vm-app01
-az vm auto-shutdown --resource-group rg-lab --name vm-app01 --time 0000</pre></div></article>
+    <article class="job"><h3>Stopped isn’t always free</h3><div><p>If you shut an Azure machine down from inside Windows, it’s “Stopped” and still billed for compute. Stop it from the portal, or with <code>az vm deallocate</code>, and it becomes “Stopped (deallocated)”. The similar <code>az vm stop</code> does not deallocate it. You then pay for the disk and any other resources, but not the compute.</p><pre>az vm deallocate --resource-group rg-lab --name vm-app01
+az vm auto-shutdown --resource-group rg-lab --name vm-app01 --time 0000   # daily, in UTC</pre></div></article>
     <article class="job"><h3>Never leave remote desktop open to the internet</h3><div><p>An open port 3389 gets password guesses within minutes. Use Azure Bastion, a VPN or just-in-time access, so there’s no public door to guess at.</p></div></article>
     <article class="job"><h3>What belongs where</h3><div><p>Printing, DHCP and anything that must work when the internet is down usually stay in the building. Public websites, backups and test servers suit the cloud. For file shares, look at Google Drive or SharePoint before moving a file server as it is.</p></div></article>
   </div>
@@ -62,78 +62,92 @@ az vm auto-shutdown --resource-group rg-lab --name vm-app01 --time 0000</pre></d
       { n: 'DC01', job: 'Domain controller', gb: 8, h: 'A' }, { n: 'DC02', job: 'Domain controller', gb: 8, h: 'B' },
       { n: 'FS01', job: 'Staff and student files', gb: 16, h: 'A' }, { n: 'PRINT01', job: 'Printing', gb: 8, h: 'B' },
       { n: 'MON01', job: 'Monitoring', gb: 4, h: 'B' }, { n: 'APP01', job: 'Library system', gb: 24, h: 'A' }
-    ].map(v => ({ ...v, on: true, snap: 0 }))
+    ].map(v => ({ ...v, on: true, need: true, snap: 0 }))
   });
   let S = fresh(), note = '', cmd = '';
+  const CAP = 60; // usable GB per host after the 4 GB reserve
   const used = h => S.vms.filter(v => v.h === h && v.on).reduce((a, v) => a + v.gb, 0);
   const V = n => S.vms.find(v => v.n === n), other = h => h === 'A' ? 'B' : 'A';
-  const ready = () => { const t = S.vms.filter(v => v.on).reduce((a, v) => a + v.gb, 0); return t <= 64 ? `<span class="ok">Either host can carry everything that’s running (${t} GB).</span>` : `<span class="bad">One host can’t carry everything. ${t} GB is running and a host has 64.</span>`; };
+  const ready = () => {
+    const need = S.vms.filter(v => v.need), t = need.reduce((a, v) => a + v.gb, 0), down = need.filter(v => !v.on).map(v => v.n), hosts = ['A', 'B'].filter(h => S.up[h]).length;
+    if (!hosts) return '<span class="bad">No host is running. Everything is offline.</span>';
+    const gap = down.length ? `<span class="bad">Not recovered: ${down.join(', ')}.</span> ` : '';
+    if (t > CAP) return `${gap}<span class="bad">The machines you need add up to ${t} GB, and one host can give ${CAP}.</span>`;
+    return gap + (hosts === 2 ? `<span class="ok">Either host could carry everything you need (${t} of ${CAP} GB).</span>` : `<span class="warn">Everything you need fits on this host, but there’s no second host to fail over to.</span>`);
+  };
   lab('hosts', () => `<div class="bar"><span>School cluster</span><button class="btn small" data-a="reset">Reset</button></div>
     <div class="cols">${['A', 'B'].map(h => `<div class="host stack${S.up[h] ? '' : ' dead'}">
-      <div class="row" style="justify-content:space-between"><h3>Host ${h} ${S.up[h] ? `(${used(h)} of 64 GB)` : 'is down'}</h3><button class="btn small" data-a="power:${h}">${S.up[h] ? 'Fail this host' : 'Repair'}</button></div>
-      <div class="mem">${S.vms.filter(v => v.h === h && v.on).map(v => `<span style="width:${v.gb / .64}%">${v.gb > 6 ? v.n : ''}</span>`).join('')}</div>
+      <div class="row" style="justify-content:space-between"><h3>Host ${h} ${S.up[h] ? `(${used(h)} of ${CAP} GB used)` : 'is down'}</h3><button class="btn small" data-a="power:${h}">${S.up[h] ? 'Fail this host' : 'Repair'}</button></div>
+      <div class="mem">${S.vms.filter(v => v.h === h && v.on).map(v => `<span style="width:${v.gb / CAP * 100}%">${v.gb > 6 ? v.n : ''}</span>`).join('')}</div>
       <div>${S.vms.filter(v => v.h === h).map(v => `<div class="vm"><b>${v.n}</b> ${v.job}, ${v.gb} GB <span class="${v.on ? 'ok' : 'bad'}">${v.on ? 'Running' : 'Off'}</span>${v.snap ? `, ${v.snap} ${v.snap === 1 ? 'checkpoint' : 'checkpoints'}` : ''}
-        <div class="row"><button class="btn small" data-a="on:${v.n}" ${S.up[h] ? '' : 'disabled'} aria-label="${v.on ? 'Stop' : 'Start'} ${v.n}">${v.on ? 'Stop' : 'Start'}</button><button class="btn small" data-a="move:${v.n}" ${S.up.A && S.up.B ? '' : 'disabled'} aria-label="Move ${v.n} to host ${other(h)}">Move to ${other(h)}</button><button class="btn small" data-a="snap:${v.n}" ${S.up[h] ? '' : 'disabled'} aria-label="Checkpoint ${v.n}">Checkpoint</button>${v.gb > 8 ? `<button class="btn small" data-a="trim:${v.n}" ${v.on || !S.up[h] ? 'disabled' : ''} aria-label="Reduce ${v.n} memory by 8 GB">Take 8 GB away</button>` : ''}</div></div>`).join('') || '<p>No machines here.</p>'}</div>
+        <div class="row"><button class="btn small" data-a="on:${v.n}" ${S.up[h] ? '' : 'disabled'} aria-label="${v.on ? 'Stop' : 'Start'} ${v.n}">${v.on ? 'Stop' : 'Start'}</button><button class="btn small" data-a="move:${v.n}" ${S.up.A && S.up.B ? '' : 'disabled'} aria-label="Move ${v.n} to host ${other(h)}">Move to ${other(h)}</button><button class="btn small" data-a="snap:${v.n}" ${S.up[h] ? '' : 'disabled'} aria-label="Checkpoint ${v.n}">Checkpoint</button>${v.snap ? `<button class="btn small" data-a="unsnap:${v.n}" ${S.up[h] ? '' : 'disabled'} aria-label="Remove ${v.n} checkpoints">Remove checkpoints</button>` : ''}${v.gb > 8 ? `<button class="btn small" data-a="trim:${v.n}" ${v.on || !S.up[h] ? 'disabled' : ''} aria-label="Reduce ${v.n} memory by 8 GB">Take 8 GB away</button>` : ''}</div></div>`).join('') || '<p>No machines here.</p>'}</div>
     </div>`).join('')}</div>
     <div style="padding:0 1.1rem 1.1rem" class="stack"><p>${ready()}</p>${note ? `<p class="msg">${note}</p>` : ''}</div>${cmd ? `<div class="cli">PS&gt; ${cmd}</div>` : ''}`, {
     on: n => {
       const v = V(n);
-      if (!v.on && used(v.h) + v.gb > 64) { cmd = ''; return note = `Host ${v.h} has only ${64 - used(v.h)} GB free. ${n} needs ${v.gb}.`; }
-      v.on = !v.on; cmd = `${v.on ? 'Start' : 'Stop'}-VM -Name ${n}`;
+      if (!v.on && used(v.h) + v.gb > CAP) { cmd = ''; return note = `Host ${v.h} has only ${CAP - used(v.h)} GB free. ${n} needs ${v.gb}.`; }
+      v.on = v.need = !v.on; cmd = `${v.on ? 'Start' : 'Stop'}-VM -Name ${n}`;
       const dcs = S.vms.filter(x => x.n.startsWith('DC') && x.on).length;
       return note = v.on ? `${n} is running.` : `${n} is off. ${n.startsWith('DC') ? (dcs ? 'The other domain controller is handling sign-ins.' : 'No domain controller is running, so nobody can sign in with a domain account.') : v.job + ' is unavailable.'}`;
     },
     move: n => {
       const v = V(n), to = other(v.h);
-      if (v.on && used(to) + v.gb > 64) { cmd = ''; return note = `Host ${to} has only ${64 - used(to)} GB free. ${n} needs ${v.gb}.`; }
+      if (v.on && used(to) + v.gb > CAP) { cmd = ''; return note = `Host ${to} has only ${CAP - used(to)} GB free. ${n} needs ${v.gb}.`; }
       v.h = to; cmd = `Move-VM -Name ${n} -DestinationHost HOST-${to}`;
       const dcs = S.vms.filter(x => x.n.startsWith('DC'));
       return note = `${n} moved to host ${to}${v.on ? ' without a restart' : ''}.${dcs[0].h === dcs[1].h ? ' Both domain controllers now share a host, so one failure takes both down.' : ''}`;
     },
     snap: n => { const v = V(n); v.snap++; cmd = `Checkpoint-VM -Name ${n} -SnapshotName "Before change"`; return note = n.startsWith('DC') ? 'Checkpoint taken, but don’t plan on reverting a domain controller to it.' : `Checkpoint taken. Remove it once the change works. It isn’t a backup.`; },
+    unsnap: n => { const v = V(n); v.snap = 0; cmd = `Get-VMSnapshot -VMName ${n} | Remove-VMSnapshot`; return note = `${n}’s checkpoints are merging back into its disk. This takes some disk activity, so do it at a quiet time.`; },
     trim: n => { const v = V(n); v.gb -= 8; cmd = `Set-VMMemory -VMName ${n} -StartupBytes ${v.gb}GB`; return note = `${n} now has ${v.gb} GB. Check that it still runs well before you rely on this.`; },
     power: h => {
       cmd = '';
-      if (!S.up[h]) { S.up[h] = true; return note = `Host ${h} is back, and empty. Move some machines onto it.`; }
+      if (!S.up[h]) { S.up[h] = true; return note = `Host ${h} is back. Start or move machines onto it.`; }
       S.up[h] = false;
       const to = other(h), hit = S.vms.filter(v => v.h === h && v.on);
       if (!S.up[to]) { hit.forEach(v => { v.on = false; }); return note = 'Both hosts are down. The whole school is offline.'; }
       const back = [], left = [];
-      hit.forEach(v => { v.on = false; if (used(to) + v.gb <= 64) { v.h = to; v.on = true; back.push(v.n); } else left.push(v.n); });
+      hit.forEach(v => { v.on = false; if (used(to) + v.gb <= CAP) { v.h = to; v.on = true; back.push(v.n); } else left.push(v.n); });
       return note = `Host ${h} failed. ${back.length ? `Restarted on host ${to}: ${back.join(', ')}.` : 'Nothing was running on it.'} ${left.length ? `No room for ${left.join(', ')}, so ${left.length === 1 ? 'it stays' : 'they stay'} off.` : back.length ? 'Everything came back.' : ''}`;
     },
     reset: () => { S = fresh(); note = cmd = ''; return 'Reset.'; }
   });
 }
 {
-  const fresh = () => ({ state: 'Running', rdp: 'any', night: false, backup: false, cmd: '', note: '' });
+  const fresh = () => ({ state: 'Running', rdp: 'any', bastion: false, night: false, backup: 0, cmd: '', note: '' });
   let C = fresh();
-  const NET = { any: ['Anyone on the internet', 'bad', 'Password guessing has already started.'], office: ['The school’s address only', 'warn', 'Better, but anything on the school network can still try.'], bastion: ['Azure Bastion, no public address', 'ok', 'There’s no public door. Admins sign in through the portal first.'] };
+  const RDP = { any: ['Allow from anywhere', 'Internet'], office: ['Allow from the school’s address only', '203.0.113.10/32'], none: ['No rule: closed from outside', ''] };
+  const BACKUP = ['Turn on backup', 'Run the first backup', 'Test a restore', 'Restore tested'];
+  const exposure = () => C.rdp === 'any' ? ['bad', 'Remote desktop is open to the world. Expect password guessing within minutes.'] : C.rdp === 'office' ? ['warn', 'Better, but anything on the school network can still try.'] : C.bastion ? ['ok', 'No public door. Admins sign in through the portal and Bastion.'] : ['bad', 'Closed, but you’ve cut off your own access too. Deploy Bastion or a VPN before you remove the rule.'];
   const hours = () => C.state === 'Stopped (deallocated)' ? 0 : C.night ? 260 : 730;
-  const left = () => [C.rdp !== 'bastion' && 'close remote desktop', hours() > 260 && 'stop paying for nights and weekends', !C.backup && 'turn on backup'].filter(Boolean);
+  const left = () => [!(C.rdp === 'none' && C.bastion) && 'replace public remote desktop with Bastion', hours() > 260 && 'stop paying for nights and weekends', C.backup < 3 && BACKUP[C.backup].toLowerCase()].filter(Boolean);
   lab('cloud', () => `<div class="bar"><span>vm-app01, Windows Server</span><button class="btn small" data-a="reset">Reset</button></div>
     <div class="cols"><div class="stack">
       <h3>Power</h3><p>${C.state}</p>
-      <div class="row"><button class="btn small" data-a="start" ${C.state === 'Running' ? 'disabled' : ''}>Start</button><button class="btn small" data-a="inside" ${C.state === 'Running' ? '' : 'disabled'}>Shut down inside Windows</button><button class="btn small" data-a="dealloc" ${C.state.includes('dealloc') ? 'disabled' : ''}>Stop from the portal</button></div>
-      <h3>Who can reach remote desktop?</h3>
-      <div>${Object.entries(NET).map(([k, v]) => `<button class="item" data-a="rdp:${k}" aria-pressed="${C.rdp === k}">${v[0]}</button>`).join('')}</div>
-      <div class="row"><button class="btn" data-a="night" aria-pressed="${C.night}">Run on weekdays only, 7 to 7</button><button class="btn" data-a="backup" aria-pressed="${C.backup}">Daily backup</button></div>
+      <div class="row"><button class="btn small" data-a="start" ${C.state === 'Running' ? 'disabled' : ''}>Start</button><button class="btn small" data-a="inside" ${C.state === 'Running' ? '' : 'disabled'}>Shut down inside Windows</button><button class="btn small" data-a="dealloc" ${C.state.includes('dealloc') ? 'disabled' : ''}>Deallocate</button></div>
+      <h3>Remote desktop rule</h3>
+      <div>${Object.entries(RDP).map(([k, v]) => `<button class="item" data-a="rdp:${k}" aria-pressed="${C.rdp === k}">${v[0]}</button>`).join('')}</div>
+      <div class="row"><button class="btn" data-a="bastion" ${C.bastion ? 'disabled' : ''}>${C.bastion ? 'Bastion deployed' : 'Deploy Azure Bastion'}</button><button class="btn" data-a="night" aria-pressed="${C.night}">Run on weekdays only, 7 to 7</button><button class="btn" data-a="backup" ${C.backup === 3 ? 'disabled' : ''}>${BACKUP[C.backup]}</button></div>
     </div><div class="stack">
-      <h3>Exposure</h3><p class="${NET[C.rdp][1]}">${NET[C.rdp][2]}</p>
-      <h3>Compute you pay for: about ${hours()} hours a month</h3><div class="hours"><span style="width:${hours() / 7.3}%"></span></div>
+      <h3>Access</h3><p class="${exposure()[0]}">${exposure()[1]}</p>
+      <h3>Compute at this rate: about ${hours()} hours in a full month</h3><div class="hours"><span style="width:${hours() / 7.3}%"></span></div>
+      <p>A projection only. Hours already used this month still count, and disks, backup${C.bastion ? ', Bastion' : ''} and public addresses are billed separately.</p>
       ${C.note ? `<p class="msg">${C.note}</p>` : ''}
-      <p>${left().length ? 'Still to do: ' + left().join(', ') + '.' : '<span class="ok">Locked down, backed up and not running all night.</span>'}</p>
+      <p>${left().length ? 'Still to do: ' + left().join(', ') + '.' : '<span class="ok">Private access, a restore you’ve tested, and no idle nights.</span>'}</p>
     </div></div>${C.cmd ? `<div class="cli">$ ${C.cmd}</div>` : ''}`, {
     start: () => { C.state = 'Running'; C.cmd = 'az vm start -g rg-lab -n vm-app01'; return C.note = 'Running.'; },
-    inside: () => { C.state = 'Stopped'; C.cmd = 'shutdown /s /t 0'; return C.note = 'Windows is off, but Azure is still holding the hardware for you. You’re still paying for compute.'; },
-    dealloc: () => { C.state = 'Stopped (deallocated)'; C.cmd = 'az vm deallocate -g rg-lab -n vm-app01'; return C.note = 'Compute billing has stopped. You still pay for the disk.'; },
+    inside: () => { C.state = 'Stopped'; C.cmd = 'shutdown /s /t 0'; return C.note = 'Windows is off, but Azure is still holding the hardware for you, so compute is still billed.'; },
+    dealloc: () => { C.state = 'Stopped (deallocated)'; C.cmd = 'az vm deallocate -g rg-lab -n vm-app01'; return C.note = 'Compute billing stops from now. You still pay for the disk.'; },
     rdp: k => {
-      C.rdp = k;
-      C.cmd = { any: 'az network nsg rule update -g rg-lab --nsg-name nsg-app -n allow-rdp --source-address-prefixes Internet', office: 'az network nsg rule update -g rg-lab --nsg-name nsg-app -n allow-rdp --source-address-prefixes 203.0.113.10/32', bastion: 'az network nsg rule delete -g rg-lab --nsg-name nsg-app -n allow-rdp' }[k];
-      C.note = ''; return NET[k][2];
+      if (k === C.rdp) return;
+      const rule = 'az network nsg rule', at = '-g rg-lab --nsg-name nsg-app -n allow-rdp';
+      C.cmd = k === 'none' ? `${rule} delete ${at}` : C.rdp === 'none' ? `${rule} create ${at} --priority 300 --access Allow --protocol Tcp --destination-port-ranges 3389 --source-address-prefixes ${RDP[k][1]}` : `${rule} update ${at} --source-address-prefixes ${RDP[k][1]}`;
+      C.rdp = k; C.note = k === 'none' ? 'Rule removed. Also check that no other rule allows port 3389, and that the server has no public address.' : '';
+      return exposure()[1];
     },
-    night: () => { C.night = !C.night; C.cmd = ''; return C.note = C.night ? 'A schedule starts it at 7 in the morning and deallocates it at 7 at night. Auto-shutdown can only turn it off, so starting it needs a separate automation.' : 'Back to running all the time.'; },
-    backup: () => { C.backup = !C.backup; C.cmd = C.backup ? 'az backup protection enable-for-vm -g rg-lab --vault-name rsv-lab --vm vm-app01 --policy-name DefaultPolicy' : ''; return C.note = C.backup ? 'Daily backup is on. Restore it once to prove it works.' : 'Backup is off.'; },
+    bastion: () => { C.bastion = true; C.cmd = 'az network bastion create -g rg-lab -n bas-lab --vnet-name vnet-lab --public-ip-address pip-bas'; return C.note = 'Bastion is deployed in its own subnet. Connect through it once to prove it works, then remove the public rule. It’s billed by the hour.'; },
+    night: () => { C.night = !C.night; C.cmd = ''; return C.note = C.night ? 'A schedule starts it at 7 in the morning and deallocates it at 7 at night, school time. Auto-shutdown only turns it off, every day, so the weekday starts need a separate automation.' : 'Back to running all the time.'; },
+    backup: () => { C.backup++; C.cmd = C.backup === 1 ? 'az backup protection enable-for-vm -g rg-lab --vault-name rsv-lab --vm vm-app01 --policy-name DefaultPolicy' : ''; return C.note = ['', 'Backup is configured, but nothing has been saved yet.', 'The first recovery point exists. You still don’t know that it restores.', 'The restored copy started and its data was there. Put the next test on the calendar.'][C.backup]; },
     reset: () => { C = fresh(); return 'Reset.'; }
   });
 }

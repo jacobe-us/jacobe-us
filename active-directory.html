@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Active Directory | Jacob Engel</title>
-<meta name="description" content="A small school domain you can’t damage. Create and move users, link Group Policy, and see exactly which settings reach a person and why. All of the accounts are made up.">
+<meta name="description" content="Manage users and see how Group Policy inheritance decides what they get, in a simulated school domain. The accounts are made up. It covers user policies linked to OUs, and leaves out security and WMI filtering, loopback and site links.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..150,400..900&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
@@ -18,26 +18,27 @@
 <script src="site.js"></script>
 <header class="top">
   <h1>Active Directory</h1>
-  <p>A small school domain you can’t damage. Create and move users, link Group Policy, and see exactly which settings reach a person and why. All of the accounts are made up.</p>
+  <p>Manage users and see how Group Policy inheritance decides what they get, in a simulated school domain. The accounts are made up. It covers user policies linked to OUs, and leaves out security and WMI filtering, loopback and site links.</p>
 </header>
 <main>
 <div class="labs">
   <section>
     <h2>Run the domain</h2>
-    <p class="lead">Try this: select the Office OU, then choose Block inheritance. The office manager loses the staff drive and printers. Now go to Staff and enforce the drive policy, and it comes back.</p>
+    <p class="lead">Try this: select the Office OU, then choose Block inheritance. The staff drive and printer policies stop applying to the office manager. Now go to Staff and enforce the drive policy, and it comes back.</p>
     <div class="win" id="ad"></div>
   </section>
 </div>
 <section class="work notes">
   <h2>Notes for a school domain</h2>
   <div class="jobs">
-    <article class="job"><h3>How Group Policy decides</h3><div><p>Policies apply in order: local, site, domain, then each OU from the top down. When two set the same thing, the last one applied wins, so the OU closest to the user usually has the final say.</p><p>Two switches change that. <b>Block inheritance</b> drops everything from above. <b>Enforced</b> can’t be blocked, and wins over anything lower down.</p></div></article>
-    <article class="job"><h3>Find out what really applied</h3><div><p>Don’t trust the console to tell you what a computer did. Ask the computer, then compare it with one that works.</p><pre>gpresult /h report.html
+    <article class="job"><h3>How Group Policy decides</h3><div><p>Policies apply in order: local, site, domain, then each OU from the top down. When two set the same thing, the last one applied wins, so the OU closest to the user usually has the final say.</p><p>Two switches change that. <b>Block inheritance</b> stops ordinary links from above. <b>Enforced</b> links still get through, and win over anything lower down.</p></div></article>
+    <article class="job"><h3>Find out what really applied</h3><div><p>Save what the computer is doing now before you refresh it, because a refresh can change the evidence. <code>gpresult</code> shows what applied, <code>Get-GPInheritance</code> shows what’s linked, and <code>gpupdate</code> applies policy again.</p><pre>gpresult /h before.html
+Get-GPInheritance -Target "OU=Office,OU=Staff,DC=school,DC=example"
 gpupdate /force
-Get-GPInheritance -Target "OU=Office,OU=Staff,DC=school,DC=example"</pre></div></article>
+gpresult /h after.html</pre></div></article>
     <article class="job"><h3>An OU is for policy, a group is for access</h3><div><p>A user sits in exactly one OU, and that decides which policies and delegated admins they get. Groups decide what they can open, and a user can be in many. Building OUs around file permissions leads to a mess.</p></div></article>
-    <article class="job"><h3>When someone leaves</h3><div><ol><li>Disable the account and reset the password</li><li>Remove group memberships, after recording them</li><li>Move it to a Disabled Users OU</li><li>Hand over files and mail to the manager</li><li>Delete after the agreed wait, not the same day</li></ol><p>With the AD Recycle Bin on, a deleted user can come back with their groups. Turn it on before you need it.</p></div></article>
-    <article class="job"><h3>Lockouts</h3><div><p>A repeat lockout is usually an old password saved somewhere: a phone, a mapped drive or a scheduled task. Event ID 4740 on the domain controller that holds the PDC emulator role names the computer it came from. Fix that before you unlock the account again.</p></div></article>
+    <article class="job"><h3>When someone leaves</h3><div><ol><li>Disable the account and reset the password</li><li>End cloud sessions in Microsoft 365 and Google, which outlive the AD account</li><li>Remove group memberships, after recording them</li><li>Move it to a Disabled Users OU</li><li>Transfer files and mail, once the right person approves</li><li>Remove licenses and any app access that doesn’t follow AD</li><li>Delete after the agreed wait, not the same day</li></ol><p>With the AD Recycle Bin on, a deleted user can come back with their groups. Turn it on before you need it.</p></div></article>
+    <article class="job"><h3>Lockouts</h3><div><p>A repeat lockout is usually an old password saved somewhere: a phone, a mapped drive or a scheduled task. Event ID 4740 on the domain controller that holds the PDC emulator role is a good place to start, because it often names the computer. If that field is blank or points to a server, follow the failed sign-ins (4625, 4771 and 4776) back to the source. Fix that before you unlock the account again.</p></div></article>
     <article class="job"><h3>The real scripts</h3><div><p>The same ideas, applied to creating accounts in Active Directory and Google together, and to a set of 16 documented policies.</p><a href="https://github.com/jacobe-us/hybrid-school-user-provisioning-template">See the provisioning script</a><br><a href="https://github.com/jacobe-us/k12-gpo-baseline">See the Group Policy baseline</a></div></article>
   </div>
 </section>
@@ -74,15 +75,19 @@ const dn = o => path(o).reverse().map(k => k === 'root' ? 'DC=school,DC=example'
 const U = () => S.users.find(u => u.id === user);
 const inside = o => S.users.filter(u => path(u.ou).includes(o));
 
-// Walk from the domain down. Later links win, unless a link higher up is enforced.
+// Work out which link supplies each setting.
 function results(target) {
-  let list = [];
+  // Enforced links apply after all the others, with the highest container last.
+  // Within one container, the first link in the list has the highest precedence.
+  let normal = [], enforced = [];
   for (const o of path(target)) {
-    if (S.ous[o].block) list = list.filter(l => l.enf);
-    [...S.ous[o].links].reverse().forEach(l => list.push({ ...l, from: S.ous[o].name }));
+    const here = [...S.ous[o].links].reverse().map(l => ({ ...l, from: S.ous[o].name }));
+    if (S.ous[o].block) normal = [];
+    normal.push(...here.filter(l => !l.enf));
+    enforced = [...here.filter(l => l.enf), ...enforced];
   }
-  const win = {};
-  for (const l of list) for (const k in GPOS[l.g]) if (!win[k] || !win[k].enf) win[k] = { ...l, text: GPOS[l.g][k] };
+  const list = [...normal, ...enforced], win = {};
+  for (const l of list) for (const k in GPOS[l.g]) win[k] = { ...l, text: GPOS[l.g][k] };
   const losers = list.flatMap(l => Object.keys(GPOS[l.g]).filter(k => win[k].g !== l.g).map(k => ({ ...l, text: GPOS[l.g][k], by: win[k].g })));
   return { win: Object.values(win), losers };
 }
@@ -117,8 +122,10 @@ lab('ad', () => {
     const name = document.getElementById('new').value.trim().replace(/[^\p{L}\p{N} '-]/gu, '');
     if (!name.includes(' ')) return note = 'Enter a first and last name.';
     const w = name.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, '').split(/\s+/), base = w[0][0] + w.at(-1);
-    let id = base, n = 2;
-    while (S.users.some(u => u.id === id)) id = base + n++;
+    if (S.users.some(u => u.ou === ou && u.name.toLowerCase() === name.toLowerCase())) return note = `There’s already a ${esc(name)} in this OU. Two objects in one OU can’t share a name, even with different usernames. Add a middle initial.`;
+    const short = base.slice(0, 20); // the older logon name allows 20 characters
+    let id = short, n = 2;
+    while (S.users.some(u => u.id === id)) id = short.slice(0, 18) + n++;
     S.users.push({ name, id, ou, on: false });
     user = id;
     cmd = `New-ADUser -Name "${name}" -SamAccountName ${id} -Path "${dn(ou)}"`;
@@ -130,7 +137,7 @@ lab('ad', () => {
     u.on = !u.on; cmd = `${u.on ? 'Enable' : 'Disable'}-ADAccount -Identity ${u.id}`;
     return note = u.on ? 'Account enabled.' : 'Account disabled. Sign-ins stop, but the account, its groups and its files are all still there.';
   },
-  pw: () => { const u = U(); u.pw = 1; cmd = `Set-ADAccountPassword -Identity ${u.id} -Reset; Set-ADUser ${u.id} -ChangePasswordAtLogon $true`; return note = 'Password reset. They choose a new one at next sign-in.'; },
+  pw: () => { const u = U(); u.pw = 1; cmd = `Set-ADAccountPassword -Identity ${u.id} -Reset; Set-ADUser ${u.id} -ChangePasswordAtLogon $true`; return note = 'Password reset. The real command asks for the new password as a secure prompt. They choose their own at next sign-in.'; },
   unlock: () => { const u = U(); u.locked = false; cmd = `Unlock-ADAccount -Identity ${u.id}`; return note = 'Unlocked. Now find what caused it, or it will lock again.'; },
   move: (_, e) => { const u = U(), from = dn(u.ou); u.ou = e.value; ou = e.value; cmd = `Move-ADObject -Identity "CN=${u.name},${from}" -TargetPath "${dn(ou)}"`; return note = `Moved to ${S.ous[ou].name}. Policies follow the OU, so the list below may have changed.`; },
   link: () => { const g = document.getElementById('pick').value; S.ous[ou].links.push({ g }); cmd = `New-GPLink -Name "${g}" -Target "${dn(ou)}"`; note = ''; return `${g} linked.`; },

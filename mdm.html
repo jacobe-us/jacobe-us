@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Device management | Jacob Engel</title>
-<meta name="description" content="Eight simulated iPads that you manage the way you would in Mosyle or Intune. Push apps, change the wallpaper, and find out why some devices don’t do what you asked.">
+<meta name="description" content="Eight simulated iPads that you manage the way you would in Mosyle or Intune. Push apps, change the wallpaper, and find out why some devices don’t do what you asked. It’s a simplified model with no real devices behind it.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..150,400..900&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
@@ -27,23 +27,23 @@
 <script src="site.js"></script>
 <header class="top">
   <h1>Device management</h1>
-  <p>Eight simulated iPads that you manage the way you would in Mosyle or Intune. Push apps, change the wallpaper, and find out why some devices don’t do what you asked.</p>
+  <p>Eight simulated iPads that you manage the way you would in Mosyle or Intune. Push apps, change the wallpaper, and find out why some devices don’t do what you asked. It’s a simplified model with no real devices behind it.</p>
 </header>
 <main>
 <div class="labs">
   <section>
     <h2>Manage the fleet</h2>
-    <p class="lead">Pick a group, then send something to it. Two iPads are asleep and one was never supervised, so watch the results list.</p>
+    <p class="lead">Pick a group, then send something to it. Two iPads are off the network and one was never supervised, so watch the results list.</p>
     <div class="win" id="mdm"></div>
   </section>
 </div>
 <section class="work notes">
   <h2>Notes on managing school iPads</h2>
   <div class="jobs">
-    <article class="job"><h3>Supervision decides what you can do</h3><div><p>A supervised iPad belongs to the school. You can set its wallpaper, install apps silently, lock it to one app and stop someone from removing management. Without supervision most of that fails, or waits for the person to tap Install.</p><p>The clean way is Automated Device Enrollment through Apple School Manager. Supervising an iPad that’s already in use means erasing it.</p></div></article>
-    <article class="job"><h3>“Sent” doesn’t mean “done”</h3><div><p>The server doesn’t reach into the iPad. It asks Apple’s push service to wake it, and the iPad checks in and collects its commands. If it’s off, flat or not on Wi-Fi, the command waits. When half a cart looks wrong, check the last check-in time before you change the profile.</p></div></article>
+    <article class="job"><h3>Supervision decides what you can do</h3><div><p>Supervision unlocks controls meant for devices the school owns: setting the wallpaper, installing apps silently, blocking the camera, Lost Mode and locking to one app. Without it those fail, or wait for the person to tap Install. Keeping someone from removing management also depends on how the iPad was enrolled.</p><p>The clean way is Automated Device Enrollment through Apple School Manager. Supervising an iPad that’s already in use means erasing it.</p></div></article>
+    <article class="job"><h3>“Sent” doesn’t mean “done”</h3><div><p>The server doesn’t reach into the iPad. It asks Apple’s push service to wake it, and the iPad checks in and collects its commands. If it’s off, flat or not on Wi-Fi, the command waits. A locked iPad on Wi-Fi can still check in. When half a cart looks wrong, check the last check-in time before you change the profile.</p></div></article>
     <article class="job"><h3>Scope to groups, not devices</h3><div><p>Assign apps and profiles to a group such as a grade or cart. A replaced iPad then picks up everything when it joins, and nobody has to remember what the old one had.</p></div></article>
-    <article class="job"><h3>Two things that expire</h3><div><p>The Apple push certificate lasts one year. Renew it with the same Apple account, or every device has to be enrolled again. The Apple School Manager and app license tokens also need a yearly renewal. Put all of them on a shared calendar.</p></div></article>
+    <article class="job"><h3>Two things that expire</h3><div><p>The Apple push certificate lasts one year. Renew the existing one with the same Apple account. Creating a new one instead can mean enrolling every device again. If nobody can get into that account, contact Apple before you plan any wipes. The Apple School Manager and app license tokens also need a yearly renewal. Put all of them on a shared calendar.</p></div></article>
     <article class="job"><h3>Rolling out a change</h3><div><ol><li>Test on one iPad you can hold</li><li>Then one cart, for a day</li><li>Compare installed profiles with what you assigned</li><li>Then everyone, outside class time</li></ol><a href="https://github.com/jacobe-us/k12-mosyle-ipad-baseline">See the Mosyle iPad baseline on GitHub</a></div></article>
     <article class="job"><h3>Mosyle or Intune</h3><div><p>Both use the same Apple management commands, so the ideas carry over. Mosyle handles Apple devices only and has classroom tools. Intune also covers Windows and Android and connects to Conditional Access, which matters when staff devices need to prove they’re compliant.</p></div></article>
   </div>
@@ -68,8 +68,10 @@ function run(p, c) {
   return ['ok', 'Done'];
 }
 const add = (p, c, r) => { log.unshift([`iPad ${p.n}`, label(c), ...r]); log = log.slice(0, 9); };
+// The state we’ve asked for, counting commands that haven’t arrived yet
+const asked = p => p.q.reduce((v, c) => 'lost' in c ? c.lost : v, p.lost);
 function send(c, list = targets()) {
-  const r = list.map(p => { const x = p.awake ? run(p, c) : (p.q.push(c), ['warn', 'Waiting for check-in']); add(p, c, x); return x[0]; });
+  const r = list.map(p => { const x = p.awake ? run(p, c) : (p.q = p.q.filter(x => Object.keys(x)[0] !== Object.keys(c)[0] || (c.app && x.app !== c.app)), p.q.push(c), ['warn', 'Waiting for check-in']); add(p, c, x); return x[0]; });
   const n = k => r.filter(x => x === k).length;
   return note = `${label(c)}: ${n('ok')} done${n('warn') ? `, ${n('warn')} waiting` : ''}${n('bad') ? `, ${n('bad')} failed` : ''}.`;
 }
@@ -83,10 +85,10 @@ lab('mdm', () => {
     <h3>Change the wallpaper</h3><div class="row">${Object.entries(WALLS).map(([k, w]) => `<button class="btn small" data-a="wall:${k}">${w[0]}</button>`).join('')}</div>
     <h3>Camera</h3><div class="row"><button class="btn small" data-a="cam:0">Block</button><button class="btn small" data-a="cam:1">Allow</button></div>
     <h3>iPad ${p.n} only</h3>
-    <p>${p.g}. ${p.sup ? 'Supervised' : '<span class="bad">Not supervised</span>'}. ${p.awake ? 'Online' : `Asleep, ${p.q.length} waiting`}.${p.cam ? '' : ' Camera blocked.'}</p>
-    <div class="row"><button class="btn small" data-a="wake">${p.awake ? 'Put to sleep' : 'Wake it up'}</button><button class="btn small" data-a="lost">${p.lost ? 'End Lost Mode' : 'Lost Mode'}</button><button class="btn small" data-a="erase">Erase and re-enroll</button></div>
+    <p>${p.g}. ${p.sup ? 'Supervised' : '<span class="bad">Not supervised</span>'}. ${p.awake ? 'Online' : `Offline, ${p.q.length} waiting`}.${p.cam ? '' : ' Camera blocked.'}</p>
+    <div class="row"><button class="btn small" data-a="wake">${p.awake ? 'Take offline' : 'Bring online'}</button><button class="btn small" data-a="lost">${asked(p) ? 'End Lost Mode' : 'Lost Mode'}</button><button class="btn small" data-a="erase">Erase and re-enroll</button></div>
   </div><div class="stack">
-    <div class="fleet">${S.pads.map(d => `<button class="pad" data-a="sel:${d.n}" aria-pressed="${d.n === sel}" aria-label="iPad ${d.n}, ${d.g}, ${d.awake ? 'online' : 'asleep'}, apps: ${d.apps.map(a => APPS[a][0]).join(', ') || 'none'}"><span class="glass"><span class="view${d.awake ? '' : ' sleep'}" style="background:${d.lost ? '#0d1452' : WALLS[d.wall][1]}">${d.lost ? '<span class="lost">Lost iPad. Please return it to the school office.</span>' : d.apps.map(a => `<span><i style="background:${APPS[a][1]}">${APPS[a][0][0]}</i>${APPS[a][0]}</span>`).join('')}</span></span><small>iPad ${d.n}${d.sup ? '' : ', not supervised'}${d.awake ? '' : ', asleep'}</small></button>`).join('')}</div>
+    <div class="fleet">${S.pads.map(d => `<button class="pad" data-a="sel:${d.n}" aria-pressed="${d.n === sel}" aria-label="iPad ${d.n}, ${d.g}, ${d.awake ? 'online' : 'offline'}, apps: ${d.apps.map(a => APPS[a][0]).join(', ') || 'none'}"><span class="glass"><span class="view${d.awake ? '' : ' sleep'}" style="background:${d.lost ? '#0d1452' : WALLS[d.wall][1]}">${d.lost ? '<span class="lost">Lost iPad. Please return it to the school office.</span>' : d.apps.map(a => `<span><i style="background:${APPS[a][1]}">${APPS[a][0][0]}</i>${APPS[a][0]}</span>`).join('')}</span></span><small>iPad ${d.n}${d.sup ? '' : ', not supervised'}${d.awake ? '' : ', offline'}</small></button>`).join('')}</div>
     ${note ? `<p class="msg">${note}</p>` : ''}
     ${log.length ? `<div class="scroll"><table><tr><th>Device</th><th>Command</th><th>Result</th></tr>${log.map(l => `<tr><td class="nb">${l[0]}</td><td>${l[1]}</td><td class="${l[2]}">${l[3]}</td></tr>`).join('')}</table></div>` : ''}
   </div></div>`;
@@ -96,17 +98,17 @@ lab('mdm', () => {
   app: k => { want(w => { if (!w.apps.includes(k)) w.apps.push(k); }); return send({ app: k }); },
   wall: k => { want(w => { w.wall = k; }); return send({ wall: k }); },
   cam: v => { want(w => { w.cam = v === '1'; }); return send({ cam: v === '1' }); },
-  lost: () => send({ lost: !P().lost }, [P()]),
+  lost: () => send({ lost: !asked(P()) }, [P()]),
   wake: () => {
     const p = P(); p.awake = !p.awake;
-    if (!p.awake) return note = `iPad ${p.n} is asleep. Anything you send will wait.`;
+    if (!p.awake) return note = `iPad ${p.n} is offline. Anything you send will wait.`;
     const q = p.q; p.q = []; q.forEach(c => add(p, c, run(p, c)));
     return note = `iPad ${p.n} checked in${q.length ? ` and picked up ${q.length} waiting ${q.length === 1 ? 'command' : 'commands'}` : ''}.`;
   },
   erase: () => {
     const p = P(), w = S.want[p.g];
     Object.assign(p, { sup: true, awake: true, lost: false, q: [], apps: [...w.apps], wall: w.wall, cam: w.cam });
-    return note = `iPad ${p.n} came back supervised, joined ${p.g} and picked up everything assigned to that group. Anything saved only on the iPad is gone.`;
+    return note = `iPad ${p.n} came back supervised, joined ${p.g} and picked up everything assigned to that group. Anything saved only on the iPad is gone. In real life this needs the iPad assigned to your server in Apple School Manager, a working network and enough app licenses.`;
   },
   reset: () => { S = fresh(); group = GROUPS[0]; sel = 4; log = []; note = ''; return 'Reset.'; }
 });

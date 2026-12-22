@@ -18,6 +18,7 @@
   .sim { margin-top: clamp(2rem, 5vh, 3rem); }
   .sim > p { margin-bottom: 1rem; max-width: 75ch; }
   .kind { font-weight: 600; margin-bottom: .3rem; }
+  .job .kind { display: inline-block; background: #d9deff; border-radius: 6px; padding: .15rem .6rem; font-size: 1rem; }
   .intro { margin-top: .5rem; font-size: clamp(1.125rem, 1.5vw, 1.3rem); line-height: 1.45; max-width: 58ch; text-wrap: balance; }
 
   /* Switch */
@@ -81,6 +82,7 @@
   @media (max-width: 700px) {
     .hero { justify-content: flex-start; }
     .switch { flex-direction: column; align-items: stretch; }
+    .port text { font-size: 12.5px; }
     .label { display: flex; justify-content: space-between; }
     .ports, .panel, .lablist a { grid-template-columns: 1fr; }
   }
@@ -93,12 +95,12 @@
   <div>
     <h1>Jacob Engel</h1>
     <p class="role">IT field technician, systems and network administration</p>
-    <p class="intro">I work for a managed IT provider that supports Minnesota charter schools. I handle their Active Directory, Google Workspace, networks and devices, and I build PowerShell tools for the jobs that keep coming back.</p>
-    <p class="go-to"><a href="#projects">Projects</a><a href="#labs">Labs</a><a href="https://www.linkedin.com/in/jacob-engel-system-administration/">LinkedIn</a></p>
+    <p class="intro">I work for a managed IT provider that supports Minnesota charter schools. My work covers Active Directory, Google Workspace, networks and devices, and I use PowerShell to automate administrative tasks that repeat across schools.</p>
+    <p class="go-to"><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#labs">Labs</a><a href="https://www.linkedin.com/in/jacob-engel-system-administration/">LinkedIn</a></p>
   </div>
 
   <section class="sim" aria-label="Interactive network switch">
-    <p><b>Try the switch.</b> Select a port to shut it down or change its VLANs. In this model, VLANs can’t talk to each other, and the servers and internet sit past the uplink on port 24.</p>
+    <p><b>Try the switch.</b> Select a port to shut it down or change its VLANs. In this model, VLANs can’t talk to each other, each has its own DHCP range, and the servers and internet sit past the uplink on port 24.</p>
     <div class="switch" id="switch">
       <div class="label"><b>school-sw-01</b><span><span class="status"></span><span id="up"></span></span></div>
       <div class="ports" id="ports"></div>
@@ -110,6 +112,7 @@
       </div>
       <div>
         <button class="power" id="power" role="switch"><span class="track"></span><span id="powerText"></span></button>
+        <button class="reset" id="cable"></button>
         <div class="vlans" id="vlans" role="group" aria-label="VLAN"></div>
       </div>
       <div>
@@ -132,15 +135,19 @@
       <article class="job"><h3>Printer deployment</h3><div><p class="kind">Adapted from school work</p><p>Installs a network printer when the computer starts, then sets it as the default when a person signs in. The sign-in script waits for the printer to exist first, and a two-user pilot checks it on a shared PC.</p><p>Built with PowerShell, Group Policy.</p><a href="https://github.com/jacobe-us/gpo-printer-deploy-template">See the printer deployment</a></div></article>
       <article class="job"><h3>Shared iPad baseline</h3><div><p class="kind">Adapted from school work</p><p>Settings for shared iPads, with a sample assessment for finding out why only part of a cart received its restrictions.</p><p>Built with Mosyle, iPadOS.</p><a href="https://github.com/jacobe-us/k12-mosyle-ipad-baseline">See the iPad baseline</a></div></article>
     </div>
+    <h2 id="experience" style="margin-top:clamp(3rem,6vw,5rem)">Experience</h2>
+    <div class="jobs">
+      <article class="job"><h3>IT field technician</h3><div><p><b>Managed IT provider, Minnesota. December 2024 to present.</b></p><p>Systems and network administration for K-12 charter schools, along with help desk tickets and on-site support.</p></div></article>
+    </div>
     <h2 id="labs" style="margin-top:clamp(3rem,6vw,5rem)">Labs</h2>
-    <p class="lead">Simulations for practicing and explaining the work. Everything in them is made up, so nothing you click can break.</p>
+    <p class="lead">Browser simulations with fictional data and no connection to any real system. Each one simplifies the real product and says where.</p>
     <div class="lablist">
       <a href="networking.html"><b>Networking</b><span>Order firewall rules, plan Wi-Fi channels and close a ticket.</span></a>
       <a href="active-directory.html"><b>Active Directory</b><span>Move users, link Group Policy and see which settings win.</span></a>
       <a href="google-admin.html"><b>Google Admin</b><span>Change a student’s unit and watch their Chromebook change.</span></a>
       <a href="incident-response.html"><b>Incident response</b><span>Contain a simulated Microsoft Entra account takeover.</span></a>
       <a href="mdm.html"><b>Device management</b><span>Push apps and wallpaper to a cart of iPads.</span></a>
-      <a href="servers.html"><b>Servers and cloud</b><span>Fail a host, then secure a cloud server.</span></a>
+      <a href="servers.html"><b>Servers and cloud</b><span>Test failover capacity, then secure a cloud server.</span></a>
       <a href="web-filtering.html"><b>Web filtering</b><span>Set the rules and test them as a student.</span></a>
     </div>
   </section>
@@ -175,12 +182,13 @@
   ];
   DEVICES[14][0] = 'Library access point'; DEVICES[22][0] = 'Gym access point';
 
+  const live = p => p.on && p.link;
   const $ = id => document.getElementById(id);
   const UPLINK = 23;
   let state, selected = 6;
   const isAp = i => DEVICES[i][1] === 'ap';
   // Access points use a trunk: untagged management on 99, plus a tagged VLAN for each Wi-Fi network
-  const fresh = () => DEVICES.map(d => ({ on: true, vlan: d[1], tags: [10, 20, 30] }));
+  const fresh = () => DEVICES.map(d => ({ on: true, link: true, vlan: d[1], tags: [10, 20, 30] }));
 
   // Two blocks of 12, odd ports on top and even ports below, like a real switch
   const buttons = [];
@@ -198,6 +206,13 @@
         ? `<svg viewBox="0 0 44 46"><g transform="matrix(1 0 0 -1 0 34)">${face}</g><text x="22" y="44" text-anchor="middle">${i + 1}</text></svg>`
         : `<svg viewBox="0 0 44 46"><text x="22" y="8" text-anchor="middle">${i + 1}</text><g transform="translate(0 12)">${face}</g></svg>`;
       el.onclick = () => { selected = i; render(); };
+      // One tab stop; arrow keys move between ports
+      el.onkeydown = e => {
+        const to = { ArrowRight: i + 2, ArrowLeft: i - 2, ArrowDown: i % 2 ? i : i + 1, ArrowUp: i % 2 ? i - 1 : i }[e.key];
+        if (to === undefined) return;
+        e.preventDefault();
+        if (buttons[to]) { selected = to; render(); buttons[to].focus(); }
+      };
       buttons[i] = el;
       block.append(el);
     }
@@ -225,17 +240,19 @@
     p.on = !p.on;
     render(p.on ? 'no shutdown' : 'shutdown');
   };
+  $('cable').onclick = () => { state[selected].link = !state[selected].link; render(); };
   $('reset').onclick = () => { state = fresh(); render(); };
   $('still').onclick = () => { $('still').textContent = $('switch').classList.toggle('still') ? 'Resume the lights' : 'Pause the lights'; };
 
   function effect() {
     const d = DEVICES[selected], p = state[selected];
     if (!p.on) return d[2];
-    if (!state[UPLINK].on && isAp(selected)) return 'Wi-Fi is still broadcasting, but the uplink is down. Nothing past this switch is reachable.';
-    if (!state[UPLINK].on) return `The uplink is down. This device can still reach others on ${VLANS[p.vlan][0]} on this switch, but not the servers or the internet.`;
+    if (!p.link) return 'The port is enabled, but there’s no link. Check the cable, then the device at the other end.';
+    if (!live(state[UPLINK]) && isAp(selected)) return 'Wi-Fi is still broadcasting, but the uplink is down. Nothing past this switch is reachable.';
+    if (!live(state[UPLINK])) return `The uplink is down. This device can still reach others on ${VLANS[p.vlan][0]} on this switch, but not the servers or the internet.`;
     if (isAp(selected)) {
       const lost = [10, 20, 30].filter(t => !p.tags.includes(t)).map(t => VLANS[t][0]);
-      return lost.length ? `${lost.join(' and ')} Wi-Fi still broadcasts but has no network, because ${lost.length === 1 ? 'its VLAN isn’t' : 'their VLANs aren’t'} allowed on this trunk.` : 'A trunk: management on VLAN 99, plus a tagged VLAN for each Wi-Fi network.';
+      return lost.length ? `${lost.join(' and ')} Wi-Fi still broadcasts but has no network, because ${lost.length === 1 ? 'its VLAN isn’t' : 'their VLANs aren’t'} allowed on this trunk.` : 'A trunk. The access point is managed on untagged VLAN 99, and each Wi-Fi network has its own tagged VLAN.';
     }
     if (selected === UPLINK) return 'A trunk that carries every VLAN to the rest of the school. Shut it and see what still works.';
     return p.vlan === d[1] ? `Working normally on the ${VLANS[p.vlan][0]} network.` : d[3];
@@ -244,18 +261,20 @@
   function render(command) {
     state.forEach((p, i) => {
       const el = buttons[i], trunk = i === UPLINK || isAp(i), v = trunk ? 'Trunk' : `VLAN ${p.vlan} ${VLANS[p.vlan][0]}`;
-      el.classList.toggle('off', !p.on);
+      el.classList.toggle('off', !live(p));
       el.style.setProperty('--v', trunk ? '#ffffff' : VLANS[p.vlan][1]);
       el.setAttribute('aria-pressed', i === selected);
+      el.tabIndex = i === selected ? 0 : -1;
       el.setAttribute('aria-label', `Port ${i + 1}, ${DEVICES[i][0]}, ${v}, ${p.on ? 'on' : 'off'}`);
       el.title = `${DEVICES[i][0]} (${v})`;
     });
     const p = state[selected];
-    $('switch').classList.toggle('down', !state[UPLINK].on);
-    $('up').textContent = state[UPLINK].on ? `${state.filter(s => s.on).length} of 24 enabled` : 'Uplink down';
+    $('switch').classList.toggle('down', !live(state[UPLINK]));
+    $('up').textContent = live(state[UPLINK]) ? `${state.filter(s => s.on).length} of 24 enabled` : 'Uplink down';
     $('name').textContent = `Port ${selected + 1}: ${DEVICES[selected][0]}`;
     $('effect').textContent = effect();
     $('say').textContent = `Port ${selected + 1}, ${DEVICES[selected][0]}, ${p.on ? 'on' : 'off'}. ${effect()}`;
+    $('cable').textContent = p.link ? 'Unplug the cable' : 'Plug it back in';
     $('power').setAttribute('aria-checked', p.on);
     $('powerText').textContent = p.on ? 'Port on' : 'Port off';
     for (const el of $('vlans').children) {
@@ -265,7 +284,7 @@
     const mode = selected === UPLINK || isAp(selected) ? 'trunk' : p.vlan;
     $('cli').textContent = command
       ? `sw(config)# interface gi1/0/${selected + 1}\nsw(config-if)# ${command}`
-      : `Port      Status      Vlan\n${('Gi1/0/' + (selected + 1)).padEnd(10)}${(p.on ? 'connected' : 'disabled').padEnd(12)}${mode}`;
+      : `Port      Status      Vlan\n${('Gi1/0/' + (selected + 1)).padEnd(10)}${(!p.on ? 'disabled' : p.link ? 'connected' : 'notconnect').padEnd(12)}${mode}`;
   }
 
   state = fresh();

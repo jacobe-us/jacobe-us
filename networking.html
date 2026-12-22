@@ -29,17 +29,17 @@
 <div class="labs">
   <section>
     <h2>Put the firewall rules in order</h2>
-    <p class="lead">A firewall reads its list from the top and stops at the first match. Right now the cameras can reach the internet, even though there is a rule to stop them. Move one rule to fix it.</p>
+    <p class="lead">This simulated firewall checks its rules from the top, applies the first match and blocks everything else. Right now the cameras can reach the internet, even though there is a rule to stop them. Move one rule to fix it.</p>
     <div class="win" id="fw"></div>
   </section>
   <section>
     <h2>Tune the Wi-Fi</h2>
-    <p class="lead">Six classrooms, six access points, and only three 2.4 GHz channels that don’t overlap. Get to zero clashes without leaving weak corners.</p>
+    <p class="lead">A channel-reuse puzzle: six classrooms, six access points, and three 20 MHz channels that don’t overlap on 2.4 GHz in the US. Get to zero clashes without dropping to low power. It uses distance only, so a real design still needs a survey.</p>
     <div class="win" id="aps"></div>
   </section>
   <section>
     <h2>Close the ticket</h2>
-    <p class="lead">A teacher can’t work. Run the tests you need, then name the fault. Fewer tests is better.</p>
+    <p class="lead">A teacher can’t work. Gather enough evidence to prove the fault, then name it. A lucky guess doesn’t count.</p>
     <div class="win" id="fix"></div>
   </section>
 </div>
@@ -53,10 +53,11 @@
 <tr><td>30</td><td>Guest</td><td>10.30.0.0/22</td><td>Internet only</td></tr>
 <tr><td>40</td><td>Cameras</td><td>10.40.0.0/24</td><td>Nothing; the recorder connects to them</td></tr>
 <tr><td>50</td><td>Servers</td><td>10.50.0.0/24</td><td>What each service needs</td></tr>
-<tr><td>60</td><td>Displays</td><td>10.60.0.0/24</td><td>Internet, plus casting from staff</td></tr></table></div></div></article>
-    <article class="job"><h3>Size the subnets for a full school day</h3><div><p>A /24 gives 254 usable addresses. With one Chromebook per student plus phones, a student network can run out by second period. A /21 gives 2,046.</p><p>On guest Wi-Fi, a short DHCP lease such as two hours hands addresses back after an event.</p></div></article>
+<tr><td>60</td><td>Displays</td><td>10.60.0.0/24</td><td>Internet, plus casting from staff</td></tr>
+<tr><td>99</td><td>Management</td><td>10.99.0.0/24</td><td>Switches and access points, reached only by IT</td></tr></table></div></div></article>
+    <article class="job"><h3>Size the subnets for a full school day</h3><div><p>A /24 gives 254 usable addresses. With one Chromebook per student plus phones, a student network can run out by second period. A /21 gives 2,046.</p><p>On guest Wi-Fi, a short DHCP lease such as two hours helps free up addresses after an event, once devices leave and stop renewing.</p></div></article>
     <article class="job"><h3>Two Wi-Fi names don’t mean two networks</h3><div><p>Staff and student names can both land on the same VLAN. Trace it: Wi-Fi name, then VLAN, then subnet, then firewall zone. If two groups end up on the same subnet, traffic between them may never cross the firewall, so no rule there can separate them.</p></div></article>
-    <article class="job"><h3>Access ports and trunks</h3><div><p>An access port carries one VLAN to one device. A trunk carries several, tagged, to a switch or access point. Ports for classroom devices should also be edge ports with BPDU guard, so a looped cable shuts one port instead of the building.</p>
+    <article class="job"><h3>Access ports and trunks</h3><div><p>An access port usually carries one VLAN to one device; a desk phone can add a second for voice. A trunk carries several, tagged, to a switch or access point. It can also carry one untagged, called the native VLAN, which has to match at both ends. Ports for classroom devices should also be edge ports with BPDU guard, so a looped cable shuts one port instead of the building.</p>
 <pre>interface gi1/0/7
  description Room 104 teacher PC
  switchport mode access
@@ -67,10 +68,11 @@
 interface gi1/0/24
  description Uplink to core
  switchport mode trunk
- switchport trunk allowed vlan 10,20,30,40,50,60</pre></div></article>
-    <article class="job"><h3>Test from the bottom up</h3><div><ol><li>Link: is the light on, and is the port up?</li><li>Address: is the IP from the right subnet? 169.254 means DHCP never answered.</li><li>Gateway: does it reply?</li><li>Outside by number: does 8.8.8.8 reply?</li><li>Names: does DNS resolve?</li><li>Application: is it only this one site or server?</li></ol><p>Each step rules out everything beneath it.</p></div></article>
-    <article class="job"><h3>Casting across VLANs</h3><div><p>Casting relies on multicast discovery, which doesn’t cross VLANs without help. Moving displays to their own network needs an mDNS reflector and a rule from staff to displays. Move one spare display first and test it from both staff and student Wi-Fi.</p></div></article>
-    <article class="job"><h3>Wi-Fi: more access points, less power</h3><div><p>Turning every access point to high makes them talk over each other. Lower power keeps each room on its own access point. On 2.4 GHz use only channels 1, 6 and 11, and push capable devices to 5 or 6 GHz.</p></div></article>
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 10,20,30,40,50,60,99</pre></div></article>
+    <article class="job"><h3>Test from the bottom up</h3><div><ol><li>Link: is the light on, and is the port up?</li><li>Address: is the IP from the right subnet? 169.254 means it never got a usable DHCP reply.</li><li>Gateway: does it reply?</li><li>Outside by number: does 8.8.8.8 reply?</li><li>Names: does DNS resolve?</li><li>Application: is it only this one site or server?</li></ol><p>Each result narrows where the fault can be. It doesn’t clear everything below it: a link can pass a ping and still drop packets. Confirm the cause with one more test before you change anything.</p></div></article>
+    <article class="job"><h3>Casting across VLANs</h3><div><p>AirPlay and Chromecast find displays with multicast discovery, which doesn’t cross VLANs without help. Moving displays to their own network usually needs an mDNS reflector, plus firewall rules for the ports that product uses. Other casting systems work differently, so check the vendor’s list. Move one spare display first and test it from both staff and student Wi-Fi.</p></div></article>
+    <article class="job"><h3>Wi-Fi: more access points, less power</h3><div><p>Turning every access point to high makes them talk over each other. Suitable power reduces the overlap, but the device decides when to roam, so measure it with real clients. On 2.4 GHz use only channels 1, 6 and 11, and push capable devices to 5 or 6 GHz.</p></div></article>
     <article class="job"><h3>What to write down before a change</h3><div><ul><li>What works now, and how you tested it</li><li>The exact change, one at a time</li><li>What to test afterward, and from which network</li><li>How to undo it, and who decides</li></ul><a href="https://github.com/jacobe-us/k12-unifi-network-reference">See the full network review on GitHub</a></div></article>
   </div>
 </section>
@@ -79,24 +81,27 @@ interface gi1/0/24
 <script>
 // Firewall
 {
-  const ZONES = ['Staff', 'Students', 'Guest', 'Cameras', 'Servers', 'Displays'];
+  const ZONES = ['Staff', 'Students', 'Guest', 'Cameras', 'Recorder', 'Servers', 'Displays'];
   const start = () => [
     { ok: true, src: 'Staff', dst: 'Servers', on: true },
     { ok: true, src: 'Staff', dst: 'Displays', on: true },
-    { ok: true, src: 'Servers', dst: 'Cameras', on: true },
+    { ok: true, src: 'Recorder', dst: 'Cameras', on: true },
     { ok: true, src: 'Any', dst: 'Internet', on: true },
     { ok: false, src: 'Cameras', dst: 'Internet', on: true }
   ];
   const GOALS = [
     ['Staff can open the file server', 'Staff', 'Servers', true],
     ['Students can’t reach the servers', 'Students', 'Servers', false],
-    ['Guests get the internet and nothing inside', 'Guest', 'Internet', true],
-    ['The recorder can pull video from cameras', 'Servers', 'Cameras', true],
+    ['Guests can reach the internet', 'Guest', 'Internet', true],
+    ['Guests can’t reach any internal network', 'Guest', ZONES.filter(z => z !== 'Guest'), false],
+    ['Only the recorder can reach the cameras', ZONES.filter(z => !['Cameras', 'Recorder'].includes(z)), 'Cameras', false],
+    ['The recorder can pull video from the cameras', 'Recorder', 'Cameras', true],
     ['Cameras can’t reach the internet', 'Cameras', 'Internet', false]
   ];
   let rules = start(), src = 'Cameras', dst = 'Internet';
   const match = (s, d) => rules.findIndex(r => r.on && (r.src === 'Any' || r.src === s) && r.dst === d);
   const allowed = (s, d) => { const i = match(s, d); return i >= 0 && rules[i].ok; };
+  const meets = g => [g[1]].flat().every(s => [g[2]].flat().every(d => allowed(s, d) === g[3]));
   const verdict = () => {
     if (src === dst) return `${src} to ${dst} is the same VLAN, so this traffic never reaches the firewall.`;
     const i = match(src, dst);
@@ -104,7 +109,7 @@ interface gi1/0/24
   };
   lab('fw', () => {
     const hit = src === dst ? -2 : match(src, dst);
-    const met = GOALS.filter(g => allowed(g[1], g[2]) === g[3]).length;
+    const met = GOALS.filter(meets).length;
     return `<div class="bar"><span>Rules between networks</span><button class="btn small" data-a="reset">Reset</button></div>
     <div class="cols"><div>
       ${rules.map((r, i) => `<div class="rule${i === hit ? ' hit' : ''}${r.on ? '' : ' off'}"><b>${i + 1}</b>
@@ -118,7 +123,7 @@ interface gi1/0/24
       <div class="row"><label>From <select data-a="src">${options(ZONES, src)}</select></label><label>to <select data-a="dst">${options([...ZONES, 'Internet'], dst)}</select></label></div>
       <p class="msg">${verdict()}</p>
       <h3>${met} of ${GOALS.length} goals met</h3>
-      ${GOALS.map(g => { const y = allowed(g[1], g[2]) === g[3]; return `<p><span class="${y ? 'ok' : 'bad'}">${y ? 'Yes' : 'No'}</span> ${g[0]}</p>`; }).join('')}
+      ${GOALS.map(g => { const y = meets(g); return `<p><span class="${y ? 'ok' : 'bad'}">${y ? 'Yes' : 'No'}</span> ${g[0]}</p>`; }).join('')}
     </div></div>`;
   }, {
     src: (_, e) => { src = e.value; return verdict(); },
@@ -144,10 +149,10 @@ interface gi1/0/24
     }));
     return out;
   };
-  const weak = () => aps.filter(a => a.p === 'Low');
+  const weak = () => aps.filter(a => a.p === 'Low'); // puzzle rule: low power doesn’t fill a room
   const summary = () => {
     const c = clashes().length, w = weak().length;
-    return !c && !w ? 'Clean plan. Every room is covered and no neighbors share a channel.' : `${c} ${c === 1 ? 'pair is' : 'pairs are'} clashing. ${w ? `Weak corners in ${w} ${w === 1 ? 'room' : 'rooms'}.` : 'Every room is covered.'}`;
+    return !c && !w ? 'Puzzle solved. No neighbors share a channel. On site, a survey would confirm signal, noise and channel use.' : `${c} ${c === 1 ? 'pair is' : 'pairs are'} clashing. ${c ? 'Rooms ' + clashes().map(([a, b]) => `${a.room} and ${b.room}`).join(', ') + '.' : ''}${w ? ` Low power in ${w} ${w === 1 ? 'room' : 'rooms'}.` : ''}`;
   };
   lab('aps', () => {
     const c = clashes(), a = aps[sel];
@@ -178,16 +183,16 @@ interface gi1/0/24
 
 // Troubleshooting
 {
-  const ip = (a, g) => `   IPv4 Address. . . : ${a}\n   Subnet Mask . . . : ${a.startsWith('169') ? '255.255.0.0' : '255.255.254.0'}\n   Default Gateway . : ${g}`;
+  const ip = (a, g) => `   IPv4 Address. . . : ${a}\n   Subnet Mask . . . : ${a.startsWith('169') ? '255.255.0.0' : a.startsWith('10.30') ? '255.255.252.0' : '255.255.254.0'}\n   Default Gateway . : ${g}`;
   const yes = h => `Reply from ${h}: bytes=32 time=2ms`, no = 'Request timed out.', far = 'PING: transmit failed. General failure.';
   const dns = 'Name:    classroom.example\nAddress: 203.0.113.24', dead = 'DNS request timed out.\n*** Request to dns timed out';
   const TESTS = ['ipconfig', 'ping the gateway', 'ping 8.8.8.8', 'nslookup classroom.example', 'ping fileserver (10.50.0.10)'];
   const FAULTS = {
-    'DHCP isn’t answering': [[ip('169.254.18.7', ''), far, far, dead, far], 'The 169.254 address is the clue. Windows gave itself one because no DHCP server replied.'],
-    'DNS is down': [[ip('10.10.0.57', '10.10.0.1'), yes('10.10.0.1'), yes('8.8.8.8'), dead, yes('10.50.0.10')], 'Everything answers by number and nothing answers by name.'],
-    'The port is on the wrong VLAN': [[ip('10.30.0.57', '10.30.0.1'), yes('10.30.0.1'), yes('8.8.8.8'), dns, no], 'A staff PC with a 10.30 address is on the guest network. The internet works, but the file server is off limits.'],
-    'The gateway is set wrong on the PC': [[ip('10.10.0.57', '10.10.0.254'), no, no, dead, no], 'The address is right, but 10.10.0.254 isn’t the gateway. Staff use 10.10.0.1, so nothing leaves the subnet.'],
-    'The internet provider is down': [[ip('10.10.0.57', '10.10.0.1'), yes('10.10.0.1'), no, dead, yes('10.50.0.10')], 'The gateway and the file server both answer. Only things past the building fail.']
+    'The PC isn’t getting a DHCP address': [[ip('169.254.18.7', ''), far, far, dead, far], 'The 169.254 address is the clue. Windows gave itself one because it got no usable reply. Next, find out why: the server, the relay, a full scope or the wrong VLAN.', [0]],
+    'Name lookups are failing': [[ip('10.10.0.57', '10.10.0.1'), yes('10.10.0.1'), yes('8.8.8.8'), dead, yes('10.50.0.10')], 'Everything answers by number, but this lookup fails. Next, query a second DNS server to see whether it’s one server or all of them.', [2, 3]],
+    'The port is on the wrong VLAN': [[ip('10.30.0.57', '10.30.0.1'), yes('10.30.0.1'), yes('8.8.8.8'), dns, no], 'A staff PC with a 10.30 address is on the guest network. The internet works, but the file server is off limits. Next, check the port’s VLAN on the switch.', [0, 4]],
+    'The gateway is set wrong on the PC': [[ip('10.10.0.57', '10.10.0.254'), no, no, dead, no], 'The address is right, but 10.10.0.254 isn’t the gateway. Staff use 10.10.0.1, so nothing leaves the subnet.', [0, 1]],
+    'Traffic isn’t getting past the gateway': [[ip('10.10.0.57', '10.10.0.1'), yes('10.10.0.1'), no, dead, yes('10.50.0.10')], 'The gateway and the file server both answer. Only things outside fail. That could be the firewall, NAT, the WAN link or the provider, so check those in order before calling the provider.', [1, 2]]
   };
   const names = Object.keys(FAULTS);
   const TICKET = ['I can’t get to anything this morning.', 'No websites will open.', 'I can’t open my files on the S drive.', 'My computer has been offline since someone changed a setting.', 'Google Classroom won’t load for anyone in my hall.'];
@@ -203,8 +208,8 @@ interface gi1/0/24
     </div></div>`, {
     run: i => { if (!used.includes(i)) used.push(i); const o = FAULTS[names[fault]][0][i]; out = (out ? out + '\n\n' : '') + `C:\\> ${TESTS[i]}\n${o}`; out = out.split('\n\n').slice(-4).join('\n\n'); return o; },
     guess: i => {
-      const right = +i === fault, n = used.length;
-      result = right ? `<span class="ok">Correct, with ${n} ${n === 1 ? 'test' : 'tests'}.</span> ${FAULTS[names[fault]][1]}` : '<span class="bad">Not this one.</span> Look at which tests pass, not only the ones that fail.';
+      const right = +i === fault, n = used.length, need = FAULTS[names[fault]][2].filter(t => !used.includes(String(t)));
+      result = right && need.length ? `<span class="warn">Possible, but not proven.</span> Run ${need.length > 1 ? 'more tests' : 'another test'} before you act on it.` : right ? `<span class="ok">Correct, with ${n} ${n === 1 ? 'test' : 'tests'}.</span> ${FAULTS[names[fault]][1]}` : '<span class="bad">Not this one.</span> Look at which tests pass, not only the ones that fail.';
       return result.replace(/<[^>]+>/g, '');
     },
     next: () => { fault = (fault + 1 + Math.floor(Math.random() * (names.length - 1))) % names.length; used = []; out = result = ''; return TICKET[fault]; }

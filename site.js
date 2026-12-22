@@ -47,8 +47,17 @@ function lab(id, render, actions) {
   root.after(live);
   const paint = () => {
     const active = root.contains(document.activeElement) && document.activeElement.dataset.a;
+    const drafts = [...root.querySelectorAll('input[id], select[id]')].map(e => [e.id, e.value]);
     root.innerHTML = render();
-    if (active) [...root.querySelectorAll('[data-a]')].find(e => e.dataset.a === active)?.focus({ preventScroll: true });
+    drafts.forEach(([id, v]) => {
+      const e = document.getElementById(id);
+      if (e && (e.tagName === 'INPUT' || [...e.options].some(o => o.value === v))) e.value = v;
+    });
+    if (active) {
+      const same = [...root.querySelectorAll('[data-a]')].find(e => e.dataset.a === active);
+      if (same && !same.disabled) same.focus({ preventScroll: true });
+      else { root.tabIndex = -1; root.focus({ preventScroll: true }); }
+    }
   };
   const run = el => {
     const [name, ...rest] = el.dataset.a.split(':');
