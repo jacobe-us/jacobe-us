@@ -4,15 +4,144 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Incident response | Jacob Engel</title>
+<meta name="description" content="A simulated account takeover in Microsoft Entra, built as a practice lab. The person, the school and the attack are made up. Read the evidence, shut the attacker out, and finish with a report.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..150,400..900&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="site.css">
+<style>
+#logs td:first-child, #logs th:first-child { padding-left: 1.1rem; }
+#logs tr.on { background: #dfe3ff; }
+#act .cols { grid-template-columns: 1.1fr 1fr; }
+.way { display: flex; justify-content: space-between; gap: 1rem; padding: .45rem 0; border-bottom: 1px solid var(--line); }
+.steps { list-style: none; padding: 0; }
+.steps li { display: grid; grid-template-columns: 3.4rem 1fr; padding: .3rem 0; }
+</style>
 </head>
 <body>
 <script src="site.js"></script>
-<header class="top"><h1>Incident response</h1><p>A simulated account takeover in Microsoft Entra. You’ll read the sign-in logs, shut the attacker out and write up what happened.</p></header>
-<main><div class="labs"><section><h2>This lab is being built</h2><p class="lead">The networking, Active Directory and Google Admin labs are ready to try from the menu.</p></section></div></main>
-<footer><span>Jacob Engel</span><a href="https://github.com/jacobe-us">github.com/jacobe-us</a></footer>
+<header class="top">
+  <h1>Incident response</h1>
+  <p>A simulated account takeover in Microsoft Entra, built as a practice lab. The person, the school and the attack are made up. Read the evidence, shut the attacker out, and finish with a report.</p>
+</header>
+<main>
+<div class="labs">
+  <section>
+    <h2>Read the sign-ins</h2>
+    <p class="lead">Dana works in the front office. Staff are getting strange emails from her account. Mark every sign-in you think belongs to the attacker, then check your answer.</p>
+    <div class="win" id="logs"></div>
+  </section>
+  <section>
+    <h2>Shut the attacker out</h2>
+    <p class="lead">Every step takes time, and phishing keeps going out until their session is gone. Close every way back in before you return the account.</p>
+    <div class="win" id="act"></div>
+  </section>
+</div>
+<section class="work notes">
+  <h2>Notes on account takeovers</h2>
+  <div class="jobs">
+    <article class="job"><h3>Why the password reset isn’t enough</h3><div><p>Modern phishing often steals the signed-in session, not only the password. The attacker is already past multifactor authentication. While they’re in, they set up ways to return: their own authenticator app, a consented application or a mail rule.</p><p>So close the session, the password and everything they added.</p></div></article>
+    <article class="job"><h3>Block, revoke, then clean up</h3><div><p>Blocking sign-in stops new sessions. Revoking ends refresh tokens. An access token that’s already issued can still work for up to about an hour, unless the app supports continuous access evaluation.</p>
+<pre>$u = "dana@school.example"
+Update-MgUser -UserId $u -AccountEnabled:$false
+Revoke-MgUserSignInSession -UserId $u
+Get-MgUserAuthenticationMethod -UserId $u
+Get-InboxRule -Mailbox $u -IncludeHidden</pre>
+<p>If the account syncs from Active Directory, disable it and reset the password there too, or the next sync can undo your work.</p></div></article>
+    <article class="job"><h3>What a stolen session looks like</h3><div><ul><li>A new country or hosting provider, minutes after a normal sign-in</li><li>Multifactor shown as satisfied by a claim in the token, with no prompt</li><li>A security method added right after</li><li>A rule that moves mail to an unused folder, such as RSS Feeds</li></ul><p>A new city by itself proves little. Phone traffic often appears to come from wherever the carrier hands it off.</p></div></article>
+    <article class="job"><h3>Save the evidence before you clean</h3><div><p>Export the sign-in logs, audit logs, mail rules and app consents first. Sign-in logs are kept for only 7 days on the free tier and 30 days with Entra ID P1 or P2. Once you delete a mail rule, its settings are gone unless you wrote them down.</p></div></article>
+    <article class="job"><h3>Find out what was exposed</h3><div><p>Check what the account could open, what was opened, and who received the phishing. If student records were involved, school leadership, the insurer and legal counsel need to know early. Whether to notify families is their decision, not IT’s.</p></div></article>
+    <article class="job"><h3>Make it harder next time</h3><div><ul><li>Phishing-resistant sign-in, such as passkeys, for staff who handle records</li><li>Conditional Access that requires a managed device</li><li>No user consent for unverified apps</li><li>External auto-forwarding turned off</li><li>An alert on new inbox rules</li></ul></div></article>
+  </div>
+</section>
+</main>
+<footer><span>Jacob Engel, Minnesota</span><a href="https://www.linkedin.com/in/jacob-engel-system-administration/">LinkedIn</a><a href="https://github.com/jacobe-us">github.com/jacobe-us</a></footer>
+<script>
+{
+  const ROWS = [
+    ['7:42', 'Minneapolis, US', 'Windows, Edge', 'Outlook on the web', 'Prompt approved', 0],
+    ['9:58', 'Minneapolis, US', 'iPhone', 'Outlook mobile', 'Not required, known device', 0],
+    ['10:16', 'Frankfurt, DE', 'Linux, Chrome', 'Office 365', 'Satisfied by claim in the token', 1],
+    ['10:19', 'Frankfurt, DE', 'Linux, Chrome', 'My Sign-Ins', 'Satisfied by claim in the token', 1],
+    ['10:24', 'Frankfurt, DE', 'Linux, Chrome', 'Exchange Online', 'Satisfied by claim in the token', 1],
+    ['10:31', 'Minneapolis, US', 'Windows, Edge', 'Microsoft Teams', 'Satisfied by claim in the token', 0],
+    ['11:05', 'St. Paul, US', 'iPhone', 'Outlook mobile', 'Not required, known device', 0]
+  ];
+  let marks = new Set(), out = '';
+  lab('logs', () => `<div class="bar"><span>Sign-in log: dana@school.example</span><span class="row"><button class="btn small" data-a="clear">Clear</button><button class="btn small" data-a="check">Check my answer</button></span></div>
+    <div class="scroll"><table><tr><th>Mark</th><th>Time</th><th>Location</th><th>Device</th><th>App</th><th>Multifactor</th></tr>
+    ${ROWS.map((r, i) => `<tr class="${marks.has(i) ? 'on' : ''}"><td><button class="btn small" data-a="mark:${i}" aria-pressed="${marks.has(i)}" aria-label="Mark ${r[0]} as attacker">Attacker</button></td>${r.slice(0, 5).map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>
+    ${out ? `<p class="msg" style="margin:1rem">${out}</p>` : ''}`, {
+    mark: i => { i = +i; marks.has(i) ? marks.delete(i) : marks.add(i); out = ''; },
+    clear: () => { marks.clear(); out = ''; },
+    check: () => {
+      const missed = ROWS.filter((r, i) => r[5] && !marks.has(i)), extra = ROWS.filter((r, i) => !r[5] && marks.has(i));
+      return out = !missed.length && !extra.length
+        ? 'Correct. All three Frankfurt sign-ins share a device Dana has never used, and they came 18 minutes after she was in Minneapolis. The 10:19 one matters most: that’s where they added their own authenticator app.'
+        : [missed.length && `You missed ${missed.length}. Follow the unfamiliar device and see everything it opened.`,
+           extra.some(r => r[0] === '11:05') && 'St. Paul is a new city, but it’s her usual phone and app. Phone carriers often show up a city away.',
+           extra.some(r => r[0] === '10:31') && 'The 10:31 sign-in used a token too, but from her own computer. A token claim is normal on a device that already signed in.',
+           extra.some(r => ['7:42', '9:58'].includes(r[0])) && 'You marked a sign-in from before the attack, on a device Dana uses every day.'].filter(Boolean).join(' ');
+    }
+  });
+}
+{
+  const WAYS = { session: 'Signed-in session', password: 'Stolen password', mfa: 'Their authenticator app', app: 'Consented app “MailSync Pro”', rule: 'Rule hiding replies in RSS Feeds' };
+  const STEPS = {
+    save: ['Export logs, rules and app consents', 4, 'Get-MgAuditLogSignIn -Filter "userPrincipalName eq \'dana@school.example\'"', 'Evidence saved.'],
+    block: ['Block sign-in', 1, 'Update-MgUser -UserId dana@school.example -AccountEnabled:$false', 'No new sign-ins. A session that’s already open can keep working for a while, so revoke it too.'],
+    session: ['Revoke sessions', 1, 'Revoke-MgUserSignInSession -UserId dana@school.example', ''],
+    password: ['Reset the password', 2, 'Update-MgUser -UserId dana@school.example -PasswordProfile $newPassword', 'The stolen password is useless now.'],
+    mfa: ['Remove the unknown authenticator', 2, 'Remove-MgUserAuthenticationMicrosoftAuthenticatorMethod -UserId dana@school.example -MicrosoftAuthenticatorAuthenticationMethodId $id', 'Only Dana’s own phone can approve sign-ins.'],
+    app: ['Remove the app’s consent', 2, 'Remove-MgOauth2PermissionGrant -OAuth2PermissionGrantId $id', 'MailSync Pro can no longer read or send her mail.'],
+    rule: ['Delete the mail rule', 1, 'Remove-InboxRule -Mailbox dana@school.example -Identity "."', 'Replies and warnings reach her inbox again.'],
+    purge: ['Remove the phishing from inboxes', 8, 'New-ComplianceSearchAction -SearchName "Dana phish" -Purge -PurgeType SoftDelete', ''],
+    call: ['Phone Dana', 3, '', 'She clicked a shared-file link at 10:14 and signed in. You called because the attacker can read her email.']
+  };
+  const fresh = () => ({ t: 0, sent: 46, open: new Set(Object.keys(WAYS)), done: [], log: [], note: '', cmd: '', end: '', lost: false, purged: false });
+  let S = fresh();
+  const clock = t => { const m = 11 * 60 + 10 + t; return `${Math.floor(m / 60) > 12 ? Math.floor(m / 60) - 12 : Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; };
+  const pass = n => { if (S.open.has('session')) S.sent += n * 9; S.t += n; };
+  lab('act', () => `<div class="bar"><span>${clock(S.t)}, ${S.sent} phishing emails sent</span><button class="btn small" data-a="reset">Start over</button></div>
+    <div class="cols"><div class="stack">
+      <h3>Choose your next step</h3>
+      <div>${Object.entries(STEPS).map(([k, s]) => `<button class="item" data-a="step:${k}" ${S.done.includes(k) || S.end ? 'disabled style="opacity:.5"' : ''}>${s[0]}<small>${S.done.includes(k) ? 'Done' : s[1] + ' min'}</small></button>`).join('')}</div>
+      <button class="btn go" data-a="give" ${S.end ? 'disabled' : ''}>Give the account back to Dana</button>
+    </div><div class="stack">
+      <h3>The attacker’s ways in</h3>
+      <div>${Object.entries(WAYS).map(([k, w]) => `<div class="way"><span>${w}</span><span class="${S.open.has(k) ? 'bad' : 'ok'}">${S.open.has(k) ? 'Open' : 'Closed'}</span></div>`).join('')}</div>
+      ${S.note ? `<p class="msg">${S.note}</p>` : ''}
+      ${S.log.length ? `<h3>${S.end ? 'Incident report' : 'Timeline'}</h3><ol class="steps">${S.log.map(l => `<li><b>${l[0]}</b><span>${l[1]}</span></li>`).join('')}</ol>` : ''}
+      ${S.end}
+    </div></div>${S.cmd ? `<div class="cli">PS&gt; ${esc(S.cmd)}</div>` : ''}`, {
+    step: k => {
+      const s = STEPS[k];
+      S.log.push([clock(S.t), s[0]]);
+      S.done.push(k); S.cmd = s[2]; S.note = s[3];
+      if (k === 'session') { S.open.delete('session'); S.t += s[1]; S.sent += 9; S.note = S.done.includes('block') ? 'Their session is over and the phishing has stopped.' : 'Their session is over. They still know the password, so block sign-in or reset it before they return.'; }
+      else pass(s[1]);
+      if (WAYS[k]) S.open.delete(k);
+      if ((k === 'rule' || k === 'app') && !S.done.includes('save')) { S.lost = true; S.note += ' But you hadn’t saved a copy first, so the report can’t show exactly what it did.'; }
+      if (k === 'purge') { S.purged = !S.open.has('session'); S.note = S.purged ? 'The phishing is out of staff inboxes. Anyone who already clicked still needs a check.' : 'Removed, but they’re still sending. You’ll have to run this again after you end the session.'; if (!S.purged) S.done.pop(); }
+      return S.note;
+    },
+    give: () => {
+      const left = [...S.open];
+      if (left.length) {
+        S.log.push([clock(S.t), 'Account returned too early']);
+        const back = left.some(k => k !== 'rule');
+        if (back) { S.open.add('session'); S.done = S.done.filter(k => k !== 'session' && k !== 'block'); }
+        S.cmd = '';
+        return S.note = `Too early. Still open: ${left.map(k => WAYS[k][0].toLowerCase() + WAYS[k].slice(1)).join(', ')}. ${back ? 'The attacker is back in and sending again.' : 'Dana won’t see replies or warnings.'}`;
+      }
+      S.log.push([clock(S.t), 'Account returned to Dana']); S.cmd = ''; S.note = '';
+      const gaps = [S.lost && 'The mail rule or app was removed before anyone saved its details.', !S.done.includes('save') && 'No logs were exported, and they expire.', !S.done.includes('call') && 'Nobody asked Dana what she clicked, so the original link may still be live.', !S.purged && 'The phishing is still sitting in staff inboxes.'].filter(Boolean);
+      S.end = `<p class="msg"><b>Contained in ${S.t} minutes with ${S.sent} emails sent.</b> ${gaps.length ? 'Still to fix: ' + gaps.join(' ') : 'Nothing left open: evidence saved, inboxes cleaned and the source identified. Next, check who else clicked.'}</p>`;
+      return `Contained in ${S.t} minutes.`;
+    },
+    reset: () => { S = fresh(); return 'Started over.'; }
+  });
+}
+</script>
 </body>
 </html>

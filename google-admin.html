@@ -47,7 +47,7 @@ gam csv before.csv gam update user ~primaryEmail ou "/Students/Grade 8"</pre><p>
   </div>
 </section>
 </main>
-<footer><span>Jacob Engel</span><a href="https://github.com/jacobe-us">github.com/jacobe-us</a></footer>
+<footer><span>Jacob Engel, Minnesota</span><a href="https://www.linkedin.com/in/jacob-engel-system-administration/">LinkedIn</a><a href="https://github.com/jacobe-us">github.com/jacobe-us</a></footer>
 <script>
 const KEYS = {
   classroom: ['Google Classroom', 'app'], gmail: ['Gmail', 'app'], youtube: ['YouTube', 'app'], gemini: ['Gemini', 'app'],
@@ -112,7 +112,7 @@ lab('ga', () => {
     if (e.value === '') delete S.ous[ou].set[k]; else S.ous[ou].set[k] = +e.value;
     const hit = S.users.filter((u, i) => value(u.ou, k) !== was[i]), kept = S.users.filter(u => path(u.ou).includes(ou) && source(u.ou, k) !== ou && e.value !== '');
     cmd = '';
-    return note = `${KEYS[k][0]}: ${hit.length ? 'changed for ' + hit.map(u => u.name).join(', ') : 'nobody’s result changed'}.${kept.length ? ` Not controlled from here: ${[...new Set(kept.map(u => S.ous[source(u.ou, k)].name))].join(', ')} has its own override.` : ''}`;
+    return note = `${KEYS[k][0]}: ${hit.length ? 'changed for ' + hit.map(u => u.name).join(', ') : 'nobody’s result changed'}.${kept.length ? ` Not controlled from here: ${[...new Set(kept.map(u => S.ous[source(u.ou, k)].name))].join(' and ')} set this on their own.` : ''}`;
   },
   reset: () => { S = fresh(); ou = 'g7'; user = 'mtorres'; note = cmd = ''; return 'Reset.'; }
 });

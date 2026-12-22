@@ -4,15 +4,103 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Web filtering | Jacob Engel</title>
+<meta name="description" content="Set up a school web filter and test it from a student’s browser. It’s a simplified model of the kind of rules you set in a filter like Linewize. The sites are made up, and it isn’t connected to any real filter.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..150,400..900&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="site.css">
+<style>
+#filter .cols { grid-template-columns: 1.15fr 1fr; }
+#filter td .btn { width: 100%; min-width: 5.6rem; }
+.b-a { background: #d3f0e1; color: #07563a; } .b-l { background: #ffe9c2; color: #6a4300; } .b-b { background: #f9d9dc; color: #8f1520; }
+.browser { border: 1.5px solid var(--line); border-radius: 10px; overflow: hidden; }
+.url { background: var(--pale); padding: .55rem .9rem; font-size: .95rem; overflow-wrap: anywhere; }
+.page { padding: 1.6rem 1.1rem; min-height: 11.5rem; }
+.page h3 { font-size: 1.45rem; margin-bottom: .4rem; }
+.page.no { background: #fbeff0; }
+</style>
 </head>
 <body>
 <script src="site.js"></script>
-<header class="top"><h1>Web filtering</h1><p>A school web filter with a student browser attached. You’ll set the rules and see what each student can open.</p></header>
-<main><div class="labs"><section><h2>This lab is being built</h2><p class="lead">The networking, Active Directory and Google Admin labs are ready to try from the menu.</p></section></div></main>
-<footer><span>Jacob Engel</span><a href="https://github.com/jacobe-us">github.com/jacobe-us</a></footer>
+<header class="top">
+  <h1>Web filtering</h1>
+  <p>Set up a school web filter and test it from a student’s browser. It’s a simplified model of the kind of rules you set in a filter like Linewize. The sites are made up, and it isn’t connected to any real filter.</p>
+</header>
+<main>
+<div class="labs">
+  <section>
+    <h2>Set the rules, then try to get around them</h2>
+    <p class="lead">Click a cell to change it: allow, lunch only or block. Then open sites as a student. Try the frog dissection video, first with page-level inspection on and then with it off.</p>
+    <div class="win" id="filter"></div>
+  </section>
+</div>
+<section class="work notes">
+  <h2>Notes on filtering in a school</h2>
+  <div class="jobs">
+    <article class="job"><h3>What the law asks for</h3><div><p>Schools that take E-Rate discounts for internet access must follow the Children’s Internet Protection Act. It calls for a filter that blocks obscene and harmful images, an internet safety policy, and monitoring of what minors do online. It doesn’t require blocking social media or games. Those are the school’s choice, so write down who made it.</p></div></article>
+    <article class="job"><h3>Order matters</h3><div><p>Most filters read rules from the top and stop at the first match. Keep the narrow exceptions above the broad blocks: one approved video, then the video category. When a site is blocked and shouldn’t be, look up which rule matched before you add another one.</p></div></article>
+    <article class="job"><h3>Why inspection matters</h3><div><p>Without HTTPS inspection, the filter sees only the site’s name. It can allow or block all of a video site, but not one video. With it, the filter sees the full address.</p><p>Inspection needs a trusted certificate on every device, and some apps refuse to work with it. Leave out banking, health and similar sites.</p></div></article>
+    <article class="job"><h3>School Chromebooks go home</h3><div><p>A filter in the building stops at the building. An extension or agent on the device keeps the same rules at home. Check that students can’t remove it and can’t sign in with a personal account, or it does nothing.</p></div></article>
+    <article class="job"><h3>Handling a request to unblock</h3><div><ol><li>Get the exact address and who needs it</li><li>Find the rule that blocked it</li><li>Open the site yourself and look at the ads and links</li><li>Allow the smallest thing that works, for the smallest group</li><li>Set a date to review it</li></ol></div></article>
+    <article class="job"><h3>Alerts need a person</h3><div><p>A filter can flag repeated attempts to reach a proxy, or something more serious. Decide before launch who gets each kind of alert, including on weekends. IT should make sure alerts arrive. Counselors and administrators should be the ones who act on them.</p></div></article>
+  </div>
+</section>
+</main>
+<footer><span>Jacob Engel, Minnesota</span><a href="https://www.linkedin.com/in/jacob-engel-system-administration/">LinkedIn</a><a href="https://github.com/jacobe-us">github.com/jacobe-us</a></footer>
+<script>
+const CATS = { edu: 'Education', video: 'Video', social: 'Social media', games: 'Games', ai: 'AI chat', proxy: 'Proxies and VPNs' };
+const GROUPS = { k5: 'Grades K-5', ms: 'Grades 6-8', staff: 'Staff' };
+const WORD = { a: 'Allow', l: 'Lunch only', b: 'Block' };
+const SITES = [
+  ['mathpractice.example', 'edu', 'Fractions practice'], ['videoshare.example/frog-dissection', 'video', 'Frog dissection, a 12-minute lesson'],
+  ['videoshare.example/funny-cats', 'video', 'Funny cats, part 9'], ['friendfeed.example', 'social', 'What’s on your mind?'],
+  ['blockbuilder.example', 'games', 'Press start to play'], ['askbot.example', 'ai', 'Ask me anything'], ['unblock-me.example', 'proxy', 'Enter any address to open it']
+];
+const fresh = () => ({
+  grid: { k5: { edu: 'a', video: 'b', social: 'b', games: 'b', ai: 'b', proxy: 'b' }, ms: { edu: 'a', video: 'b', social: 'b', games: 'l', ai: 'b', proxy: 'b' }, staff: { edu: 'a', video: 'a', social: 'a', games: 'l', ai: 'a', proxy: 'b' } },
+  frog: true, inspect: true, home: true, focus: false
+});
+let S = fresh(), who = 'ms', when = 'class', site = 0, log = [];
+function decide() {
+  const [url, cat] = SITES[site];
+  if (when === 'home' && !S.home) return [true, 'Not filtered. This Chromebook is outside the building and nothing on it applies the rules.'];
+  if (S.frog && url.includes('frog')) {
+    if (S.inspect) return [true, 'Exception: approved science video.'];
+  }
+  if (S.focus && when === 'class' && who !== 'staff' && cat !== 'edu') return [false, 'Class focus: only education sites are open during this lesson.'];
+  const v = S.grid[who][cat], ok = v === 'a' || (v === 'l' && when === 'lunch');
+  const blind = S.frog && !S.inspect && url.includes('frog') && !ok ? ' The exception couldn’t match, because without inspection the filter sees only “videoshare.example”.' : '';
+  return [ok, `${CATS[cat]} is set to ${WORD[v].toLowerCase()} for ${GROUPS[who]}.${blind}`];
+}
+function visit() {
+  const [ok, why] = decide();
+  log.unshift([GROUPS[who], SITES[site][0], ok, SITES[site][1]]); log = log.slice(0, 6);
+  return `${ok ? 'Allowed' : 'Blocked'}. ${why}`;
+}
+lab('filter', () => {
+  const [ok, why] = decide(), [url, , title] = SITES[site], tries = log.filter(l => !l[2] && l[3] === 'proxy').length;
+  return `<div class="bar"><span>Filter policy</span><button class="btn small" data-a="reset">Reset</button></div>
+  <div class="cols"><div class="stack">
+    <div class="scroll"><table><tr><th>Category</th>${Object.values(GROUPS).map(g => `<th>${g}</th>`).join('')}</tr>
+    ${Object.entries(CATS).map(([c, t]) => `<tr><td>${t}</td>${Object.keys(GROUPS).map(g => `<td><button class="btn small b-${S.grid[g][c]}" data-a="cell:${g}-${c}" aria-label="${t} for ${GROUPS[g]}: ${WORD[S.grid[g][c]]}">${WORD[S.grid[g][c]]}</button></td>`).join('')}</tr>`).join('')}</table></div>
+    <h3>Above the table</h3>
+    <div class="row">${[['frog', 'Allow the frog dissection video'], ['focus', 'Class focus: education only'], ['inspect', 'Page-level inspection'], ['home', 'Filter Chromebooks at home']].map(([k, t]) => `<button class="btn" data-a="flip:${k}" aria-pressed="${S[k]}">${t}: ${S[k] ? 'on' : 'off'}</button>`).join('')}</div>
+  </div><div class="stack">
+    <div class="row"><label>Person <select data-a="who">${options(Object.entries(GROUPS), who)}</select></label><label>Time <select data-a="when">${options([['class', 'In class'], ['lunch', 'Lunch'], ['home', 'At home']], when)}</select></label></div>
+    <label>Open <select data-a="site">${options(SITES.map((s, i) => [i, s[0]]), site)}</select></label>
+    <div class="browser"><div class="url">https://${url}</div><div class="page${ok ? '' : ' no'}"><h3>${ok ? title : 'This site is blocked'}</h3><p>${ok ? 'The page loads normally.' : 'If you need it for class, ask your teacher to request a review.'}</p></div></div>
+    <p class="msg"><span class="${ok ? 'ok' : 'bad'}">${ok ? 'Allowed' : 'Blocked'}.</span> ${why}</p>
+    ${tries > 1 ? `<p class="warn">Alert: ${tries} blocked attempts to reach a proxy. Worth a conversation.</p>` : ''}
+    ${log.length ? `<h3>Recent activity</h3><div class="scroll"><table>${log.map(l => `<tr><td>${l[0]}</td><td>${l[1]}</td><td class="${l[2] ? 'ok' : 'bad'}">${l[2] ? 'Allowed' : 'Blocked'}</td></tr>`).join('')}</table></div>` : ''}
+  </div></div>`;
+}, {
+  cell: k => { const [g, c] = k.split('-'); S.grid[g][c] = { a: 'l', l: 'b', b: 'a' }[S.grid[g][c]]; return `${CATS[c]} for ${GROUPS[g]}: ${WORD[S.grid[g][c]]}.`; },
+  flip: k => { S[k] = !S[k]; return `${S[k] ? 'On' : 'Off'}. ${decide()[1]}`; },
+  who: (_, e) => { who = e.value; return visit(); },
+  when: (_, e) => { when = e.value; return visit(); },
+  site: (_, e) => { site = +e.value; return visit(); },
+  reset: () => { S = fresh(); who = 'ms'; when = 'class'; site = 0; log = []; return 'Reset.'; }
+});
+</script>
 </body>
 </html>

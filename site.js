@@ -20,6 +20,8 @@ const LABS = [
     <div class="menu" id="menu" hidden>${LABS.map(([f, t]) => `<a href="${f}"${cur(f)}>${t}</a>`).join('')}</div></div>
     <a href="https://github.com/jacobe-us">GitHub</a>`;
   document.body.prepend(nav);
+  nav.insertAdjacentHTML('afterbegin', '<a class="skip" href="#main">Skip to content</a>');
+  document.addEventListener('DOMContentLoaded', () => { document.querySelector('main').id = 'main'; });
   const button = nav.querySelector('button'), menu = nav.querySelector('.menu');
   const open = yes => { menu.hidden = !yes; button.setAttribute('aria-expanded', yes); };
   button.onclick = () => open(menu.hidden);
