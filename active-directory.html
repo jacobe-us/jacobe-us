@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Active Directory | Jacob Engel</title>
+<meta name="description" content="A small school domain you can’t damage. Create and move users, link Group Policy, and see exactly which settings reach a person and why. All of the accounts are made up.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..150,400..900&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<style>
+#ad .cols { grid-template-columns: 15rem 1fr 1.15fr; }
+.gpo { display: flex; flex-wrap: wrap; gap: .4rem .6rem; align-items: center; justify-content: space-between; padding: .5rem 0; border-bottom: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<script src="site.js"></script>
+<header class="top">
+  <h1>Active Directory</h1>
+  <p>A small school domain you can’t damage. Create and move users, link Group Policy, and see exactly which settings reach a person and why. All of the accounts are made up.</p>
+</header>
+<main>
+<div class="labs">
+  <section>
+    <h2>Run the domain</h2>
+    <p class="lead">Try this: select the Office OU, then choose Block inheritance. The office manager loses the staff drive and printers. Now go to Staff and enforce the drive policy, and it comes back.</p>
+    <div class="win" id="ad"></div>
+  </section>
+</div>
+<section class="work notes">
+  <h2>Notes for a school domain</h2>
+  <div class="jobs">
+    <article class="job"><h3>How Group Policy decides</h3><div><p>Policies apply in order: local, site, domain, then each OU from the top down. When two set the same thing, the last one applied wins, so the OU closest to the user usually has the final say.</p><p>Two switches change that. <b>Block inheritance</b> drops everything from above. <b>Enforced</b> can’t be blocked, and wins over anything lower down.</p></div></article>
+    <article class="job"><h3>Find out what really applied</h3><div><p>Don’t trust the console to tell you what a computer did. Ask the computer, then compare it with one that works.</p><pre>gpresult /h report.html
+gpupdate /force
+Get-GPInheritance -Target "OU=Office,OU=Staff,DC=school,DC=example"</pre></div></article>
+    <article class="job"><h3>An OU is for policy, a group is for access</h3><div><p>A user sits in exactly one OU, and that decides which policies and delegated admins they get. Groups decide what they can open, and a user can be in many. Building OUs around file permissions leads to a mess.</p></div></article>
+    <article class="job"><h3>When someone leaves</h3><div><ol><li>Disable the account and reset the password</li><li>Remove group memberships, after recording them</li><li>Move it to a Disabled Users OU</li><li>Hand over files and mail to the manager</li><li>Delete after the agreed wait, not the same day</li></ol><p>With the AD Recycle Bin on, a deleted user can come back with their groups. Turn it on before you need it.</p></div></article>
+    <article class="job"><h3>Lockouts</h3><div><p>A repeat lockout is usually an old password saved somewhere: a phone, a mapped drive or a scheduled task. Event ID 4740 on the domain controller that holds the PDC emulator role names the computer it came from. Fix that before you unlock the account again.</p></div></article>
+    <article class="job"><h3>The real scripts</h3><div><p>The same ideas, applied to creating accounts in Active Directory and Google together, and to a set of 16 documented policies.</p><a href="https://github.com/jacobe-us/hybrid-school-user-provisioning-template">See the provisioning script</a><br><a href="https://github.com/jacobe-us/k12-gpo-baseline">See the Group Policy baseline</a></div></article>
+  </div>
+</section>
+</main>
+<footer><span>Jacob Engel</span><a href="https://github.com/jacobe-us">github.com/jacobe-us</a></footer>
+<script>
+const GPOS = {
+  'U-Screen-Lock': { lock: 'Lock the screen after 15 minutes' },
+  'U-Office-Screen-Lock': { lock: 'Lock the screen after 5 minutes' },
+  'U-Staff-Drives': { drive: 'Map the S: drive to the staff share' },
+  'U-Staff-Printers': { print: 'Install the staff printers' },
+  'U-Student-Restrictions': { panel: 'Hide Control Panel and Settings', lock: 'Lock the screen after 10 minutes' }
+};
+const fresh = () => ({
+  ous: {
+    root: { name: 'school.example', up: null, links: [{ g: 'U-Screen-Lock' }] },
+    staff: { name: 'Staff', up: 'root', links: [{ g: 'U-Staff-Drives' }, { g: 'U-Staff-Printers' }] },
+    teachers: { name: 'Teachers', up: 'staff', links: [] },
+    office: { name: 'Office', up: 'staff', links: [{ g: 'U-Office-Screen-Lock' }] },
+    students: { name: 'Students', up: 'root', links: [{ g: 'U-Student-Restrictions' }] },
+    disabled: { name: 'Disabled Users', up: 'root', links: [] }
+  },
+  users: [
+    { name: 'Dana Whitfield', id: 'dwhitfield', ou: 'office', on: true, locked: true },
+    { name: 'Marcus Oyelaran', id: 'moyelaran', ou: 'teachers', on: true },
+    { name: 'Priya Raman', id: 'praman', ou: 'teachers', on: true },
+    { name: 'Leo Brandt', id: 'lbrandt', ou: 'students', on: true },
+    { name: 'Amina Yusuf', id: 'ayusuf', ou: 'students', on: true }
+  ]
+});
+let S = fresh(), ou = 'office', user = 'dwhitfield', cmd = '', note = '';
+const path = o => o ? [...path(S.ous[o].up), o] : [];
+const dn = o => path(o).reverse().map(k => k === 'root' ? 'DC=school,DC=example' : `OU=${S.ous[k].name}`).join(',');
+const U = () => S.users.find(u => u.id === user);
+const inside = o => S.users.filter(u => path(u.ou).includes(o));
+
+// Walk from the domain down. Later links win, unless a link higher up is enforced.
+function results(target) {
+  let list = [];
+  for (const o of path(target)) {
+    if (S.ous[o].block) list = list.filter(l => l.enf);
+    [...S.ous[o].links].reverse().forEach(l => list.push({ ...l, from: S.ous[o].name }));
+  }
+  const win = {};
+  for (const l of list) for (const k in GPOS[l.g]) if (!win[k] || !win[k].enf) win[k] = { ...l, text: GPOS[l.g][k] };
+  const losers = list.flatMap(l => Object.keys(GPOS[l.g]).filter(k => win[k].g !== l.g).map(k => ({ ...l, text: GPOS[l.g][k], by: win[k].g })));
+  return { win: Object.values(win), losers };
+}
+
+lab('ad', () => {
+  const o = S.ous[ou], u = U(), r = u && results(u.ou), free = Object.keys(GPOS).filter(g => !o.links.some(l => l.g === g));
+  return `<div class="bar"><span>school.example</span><button class="btn small" data-a="reset">Reset</button></div>
+  <div class="cols"><div>
+    ${Object.entries(S.ous).map(([k, v]) => `<button class="item" style="padding-left:${path(k).length * .9 - .3}rem" data-a="ou:${k}" aria-pressed="${k === ou}">${v.name}${v.block ? '<small>Inheritance blocked</small>' : ''}</button>`).join('')}
+  </div><div class="stack">
+    <h3>Users in ${o.name}</h3>
+    <div>${inside(ou).map(x => `<button class="item" data-a="user:${x.id}" aria-pressed="${x.id === user}">${esc(x.name)}<small>${S.ous[x.ou].name}${x.on ? '' : ', disabled'}${x.locked ? ', locked out' : ''}</small></button>`).join('') || '<p>No users here yet.</p>'}</div>
+    ${ou === 'root' ? '' : `<div class="row"><input type="text" id="new" placeholder="First and last name" aria-label="Name for the new user" maxlength="40"><button class="btn go" data-a="create">Create user</button></div>`}
+    <h3>Policies linked to ${o.name}</h3>
+    <div>${o.links.map(l => `<div class="gpo"><span>${l.g}</span><span class="row"><button class="btn small" data-a="enf:${l.g}" aria-pressed="${!!l.enf}">Enforced</button><button class="btn small" data-a="unlink:${l.g}">Unlink</button></span></div>`).join('') || '<p>Nothing linked here.</p>'}</div>
+    <div class="row">${free.length ? `<select id="pick" aria-label="Policy to link">${options(free)}</select><button class="btn" data-a="link">Link</button>` : ''}
+    ${ou === 'root' ? '' : `<button class="btn" data-a="block" aria-pressed="${!!o.block}">Block inheritance</button>`}</div>
+  </div><div class="stack">
+    ${u ? `<h3>${esc(u.name)}</h3>
+    <div class="row"><button class="btn small" data-a="able">${u.on ? 'Disable' : 'Enable'}</button><button class="btn small" data-a="pw">Reset password</button><button class="btn small" data-a="unlock" ${u.locked ? '' : 'disabled'}>Unlock</button>
+    <label>Move to <select data-a="move">${options(Object.entries(S.ous).filter(([k]) => k !== 'root').map(([k, v]) => [k, v.name]), u.ou)}</select></label></div>
+    ${note ? `<p class="msg">${note}</p>` : ''}
+    <h3>What this user gets</h3>
+    ${u.on ? r.win.map(w => `<p><span class="ok">${w.text}</span><br>${w.g}, from ${w.from}${w.enf ? ', enforced' : ''}</p>`).join('') || '<p>No policy reaches this user.</p>' : '<p>Nothing. This account can’t sign in.</p>'}
+    ${u.on && r.losers.length ? `<h3>Overruled</h3>${r.losers.map(w => `<p>${w.text}<br>${w.g}, beaten by ${w.by}</p>`).join('')}` : ''}` : '<p>Select a user.</p>'}
+  </div></div>
+  <div class="cli">PS C:\\&gt; ${esc(cmd)}</div>`;
+}, {
+  ou: k => { ou = k; const l = inside(k); if (!l.some(u => u.id === user)) user = l[0]?.id; note = ''; },
+  user: id => { user = id; note = ''; },
+  create: () => {
+    const name = document.getElementById('new').value.trim().replace(/[^\p{L}\p{N} '-]/gu, '');
+    if (!name.includes(' ')) return note = 'Enter a first and last name.';
+    const w = name.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, '').split(/\s+/), base = w[0][0] + w.at(-1);
+    let id = base, n = 2;
+    while (S.users.some(u => u.id === id)) id = base + n++;
+    S.users.push({ name, id, ou, on: false });
+    user = id;
+    cmd = `New-ADUser -Name "${name}" -SamAccountName ${id} -Path "${dn(ou)}"`;
+    return note = 'Created, but disabled. A new account stays off until it has a password. Reset the password, then enable it.';
+  },
+  able: () => {
+    const u = U();
+    if (!u.on && u.pw === undefined && u.id && !fresh().users.some(x => x.id === u.id)) return note = 'Set a password first.';
+    u.on = !u.on; cmd = `${u.on ? 'Enable' : 'Disable'}-ADAccount -Identity ${u.id}`;
+    return note = u.on ? 'Account enabled.' : 'Account disabled. Sign-ins stop, but the account, its groups and its files are all still there.';
+  },
+  pw: () => { const u = U(); u.pw = 1; cmd = `Set-ADAccountPassword -Identity ${u.id} -Reset; Set-ADUser ${u.id} -ChangePasswordAtLogon $true`; return note = 'Password reset. They choose a new one at next sign-in.'; },
+  unlock: () => { const u = U(); u.locked = false; cmd = `Unlock-ADAccount -Identity ${u.id}`; return note = 'Unlocked. Now find what caused it, or it will lock again.'; },
+  move: (_, e) => { const u = U(), from = dn(u.ou); u.ou = e.value; ou = e.value; cmd = `Move-ADObject -Identity "CN=${u.name},${from}" -TargetPath "${dn(ou)}"`; return note = `Moved to ${S.ous[ou].name}. Policies follow the OU, so the list below may have changed.`; },
+  link: () => { const g = document.getElementById('pick').value; S.ous[ou].links.push({ g }); cmd = `New-GPLink -Name "${g}" -Target "${dn(ou)}"`; note = ''; return `${g} linked.`; },
+  unlink: g => { S.ous[ou].links = S.ous[ou].links.filter(l => l.g !== g); cmd = `Remove-GPLink -Name "${g}" -Target "${dn(ou)}"`; note = ''; return `${g} unlinked.`; },
+  enf: g => { const l = S.ous[ou].links.find(l => l.g === g); l.enf = !l.enf; cmd = `Set-GPLink -Name "${g}" -Target "${dn(ou)}" -Enforced ${l.enf ? 'Yes' : 'No'}`; note = ''; return `${g} ${l.enf ? 'enforced' : 'not enforced'}.`; },
+  block: () => { const o = S.ous[ou]; o.block = !o.block; cmd = `Set-GPInheritance -Target "${dn(ou)}" -IsBlocked ${o.block ? 'Yes' : 'No'}`; note = ''; return o.block ? 'Inheritance blocked.' : 'Inheritance restored.'; },
+  reset: () => { S = fresh(); ou = 'office'; user = 'dwhitfield'; cmd = note = ''; return 'Domain reset.'; }
+});
+</script>
+</body>
+</html>

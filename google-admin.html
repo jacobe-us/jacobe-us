@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google Admin | Jacob Engel</title>
+<meta name="description" content="Move a student between organizational units and watch their Chromebook change. This is a simplified model of how Google Workspace settings inherit. It isn’t connected to Google, and the students are made up.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..150,400..900&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<style>
+#ga .cols { grid-template-columns: 14rem 1.2fr 1.2fr; }
+.setting { display: flex; flex-wrap: wrap; gap: .4rem 1rem; justify-content: space-between; align-items: center; padding: .5rem 0; border-bottom: 1px solid var(--line); }
+.setting small { display: block; color: #4a5287; }
+.lid { background: #23283a; border-radius: 12px 12px 4px 4px; padding: 10px 10px 14px; }
+.screen { background: linear-gradient(160deg, #2747c9, #6f9df0); border-radius: 5px; color: #fff; min-height: 17rem; display: flex; flex-direction: column; padding: .8rem; gap: .5rem; }
+.tile { background: #ffffffee; color: var(--ink); border-radius: 7px; padding: .45rem .7rem; display: flex; justify-content: space-between; gap: 1rem; }
+.shelf { margin-top: auto; background: #0d1452b8; border-radius: 8px; padding: .4rem .7rem; font-size: .92rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; }
+.base { height: 9px; background: #8d95a8; border-radius: 0 0 14px 14px; margin: 0 -8px; }
+</style>
+</head>
+<body>
+<script src="site.js"></script>
+<header class="top">
+  <h1>Google Admin</h1>
+  <p>Move a student between organizational units and watch their Chromebook change. This is a simplified model of how Google Workspace settings inherit. It isn’t connected to Google, and the students are made up.</p>
+</header>
+<main>
+<div class="labs">
+  <section>
+    <h2>Manage a school’s Google accounts</h2>
+    <p class="lead">Try this: Mia has moved up to grade 8. Select her, change her organizational unit, and see what opens up. Then select Students and turn YouTube off for everyone below it.</p>
+    <div class="win" id="ga"></div>
+  </section>
+</div>
+<section class="work notes">
+  <h2>Notes for Google in a school</h2>
+  <div class="jobs">
+    <article class="job"><h3>Settings flow down until something overrides them</h3><div><p>A child organizational unit takes its parent’s setting until you override it there. An override then stays put, even when the parent changes later. That’s why a change made at the top can miss one grade: someone set that grade by hand years ago.</p></div></article>
+    <article class="job"><h3>User settings and device settings are separate</h3><div><p>User policies follow the student to any Chrome browser they sign in to. Device policies follow the Chromebook, whoever is using it. A student and their Chromebook can sit in different units, so check both when a setting looks wrong.</p></div></article>
+    <article class="job"><h3>Units for policy, groups for exceptions</h3><div><p>Put students in units by grade band, because that’s how most policies differ. For one club or class that needs an extra app, turn it on with an access group instead of building a unit for eight students.</p></div></article>
+    <article class="job"><h3>Extensions: block all, allow a few</h3><div><p>For students, block everything and keep an allowlist. An extension that can read every page can also read grades and messages. Force-install the ones the school depends on, so they can’t be removed.</p></div></article>
+    <article class="job"><h3>Rolling students up each summer</h3><div><p>Do it as one planned change, not one student at a time. Export first, so you can undo it.</p><pre>gam print users query "orgUnitPath='/Students/Grade 7'" primaryemail ou > before.csv
+gam csv before.csv gam update user ~primaryEmail ou "/Students/Grade 8"</pre><p>Move the oldest grade first, or two grades end up mixed together.</p></div></article>
+    <article class="job"><h3>When a student leaves</h3><div><p>Suspend before you delete. Suspending stops sign-in and keeps the mail and Drive files. Transfer anything shared with a class, then delete on the school’s retention schedule. A deleted user can be restored for only 20 days.</p></div></article>
+  </div>
+</section>
+</main>
+<footer><span>Jacob Engel</span><a href="https://github.com/jacobe-us">github.com/jacobe-us</a></footer>
+<script>
+const KEYS = {
+  classroom: ['Google Classroom', 'app'], gmail: ['Gmail', 'app'], youtube: ['YouTube', 'app'], gemini: ['Gemini', 'app'],
+  incognito: ['Incognito windows', 'chrome'], extensions: ['Install any extension', 'chrome'], history: ['Delete browser history', 'chrome']
+};
+const fresh = () => ({
+  ous: {
+    root: { name: 'school.example', up: null, set: { classroom: 1, gmail: 1, youtube: 1, gemini: 0, incognito: 0, extensions: 0, history: 0 } },
+    staff: { name: 'Staff', up: 'root', set: { gemini: 1, incognito: 1, extensions: 1, history: 1 } },
+    students: { name: 'Students', up: 'root', set: {} },
+    g5: { name: 'Grade 5', up: 'students', set: { gmail: 0, youtube: 0 } },
+    g7: { name: 'Grade 7', up: 'students', set: { youtube: 0 } },
+    g8: { name: 'Grade 8', up: 'students', set: {} }
+  },
+  users: [
+    { name: 'Mia Torres', id: 'mtorres', ou: 'g7' }, { name: 'Owen Clarke', id: 'oclarke', ou: 'g5' }, { name: 'Hana Sato', id: 'hsato', ou: 'g8' },
+    { name: 'Samuel Mensah', id: 'smensah', ou: 'g7' }, { name: 'Ruth Adeyemi (teacher)', id: 'radeyemi', ou: 'staff' }
+  ]
+});
+let S = fresh(), ou = 'g7', user = 'mtorres', note = '', cmd = '';
+const path = o => o ? [...path(S.ous[o].up), o] : [];
+const full = o => '/' + path(o).slice(1).map(k => S.ous[k].name).join('/');
+const source = (o, k) => k in S.ous[o].set ? o : source(S.ous[o].up, k);
+const value = (o, k) => S.ous[source(o, k)].set[k];
+const word = v => v ? 'On' : 'Off';
+const U = () => S.users.find(u => u.id === user);
+
+lab('ga', () => {
+  const u = U();
+  const rows = type => Object.entries(KEYS).filter(([, v]) => v[1] === type).map(([k, [t]]) => {
+    const own = k in S.ous[ou].set;
+    return `<div class="setting"><span>${t}<small>${own ? (ou === 'root' ? 'Set here' : 'Overridden here') : 'Inherited from ' + S.ous[source(ou, k)].name}</small></span>
+    <select data-a="set:${k}" aria-label="${t}">${options([...(ou === 'root' ? [] : [['', `Inherit (${word(value(S.ous[ou].up, k))})`]]), [1, 'On'], [0, 'Off']], own ? S.ous[ou].set[k] : '')}</select></div>`;
+  }).join('');
+  return `<div class="bar"><span>Organizational units</span><button class="btn small" data-a="reset">Reset</button></div>
+  <div class="cols"><div class="stack">
+    <div>${Object.entries(S.ous).map(([k, v]) => `<button class="item" style="padding-left:${path(k).length * .9 - .3}rem" data-a="ou:${k}" aria-pressed="${k === ou}">${v.name}</button>`).join('')}</div>
+    <h3>People</h3>
+    <div>${S.users.map(x => `<button class="item" data-a="user:${x.id}" aria-pressed="${x.id === user}">${x.name}<small>${S.ous[x.ou].name}</small></button>`).join('')}</div>
+  </div><div>
+    <h3>${S.ous[ou].name}: apps</h3>${rows('app')}
+    <h3 style="margin-top:1.2rem">${S.ous[ou].name}: Chrome</h3>${rows('chrome')}
+  </div><div class="stack">
+    <div class="row"><h3>${u.name}</h3><label>is in <select data-a="move">${options(Object.entries(S.ous).filter(([k]) => k !== 'root').map(([k]) => [k, full(k)]), u.ou)}</select></label></div>
+    <div><div class="lid"><div class="screen">
+      ${Object.entries(KEYS).map(([k, [t]]) => { const v = value(u.ou, k); return `<div class="tile"><span>${t}</span><span class="${v ? 'ok' : 'bad'}">${v ? 'Available' : 'Blocked'}</span></div>`; }).join('')}
+      <div class="shelf"><span>${u.id}@school.example</span><span>Managed by school.example</span></div>
+    </div></div><div class="base"></div></div>
+    ${note ? `<p class="msg">${note}</p>` : ''}
+  </div></div>${cmd ? `<div class="cli">${cmd}</div>` : ''}`;
+}, {
+  ou: k => { ou = k; note = ''; },
+  user: id => { user = id; ou = U().ou; note = ''; },
+  move: (_, e) => {
+    const u = U(), before = u.ou; u.ou = ou = e.value;
+    const diff = Object.keys(KEYS).filter(k => value(before, k) !== value(u.ou, k));
+    cmd = `gam update user ${u.id}@school.example ou "${full(u.ou)}"`;
+    return note = diff.length ? `Changed: ${diff.map(k => `${KEYS[k][0]} is now ${word(value(u.ou, k)).toLowerCase()}`).join(', ')}. In a real domain this can take a while to reach the Chromebook.` : 'Nothing changed for this person. Both units resolve to the same settings.';
+  },
+  set: (k, e) => {
+    const was = S.users.map(u => value(u.ou, k));
+    if (e.value === '') delete S.ous[ou].set[k]; else S.ous[ou].set[k] = +e.value;
+    const hit = S.users.filter((u, i) => value(u.ou, k) !== was[i]), kept = S.users.filter(u => path(u.ou).includes(ou) && source(u.ou, k) !== ou && e.value !== '');
+    cmd = '';
+    return note = `${KEYS[k][0]}: ${hit.length ? 'changed for ' + hit.map(u => u.name).join(', ') : 'nobody’s result changed'}.${kept.length ? ` Not controlled from here: ${[...new Set(kept.map(u => S.ous[source(u.ou, k)].name))].join(', ')} has its own override.` : ''}`;
+  },
+  reset: () => { S = fresh(); ou = 'g7'; user = 'mtorres'; note = cmd = ''; return 'Reset.'; }
+});
+</script>
+</body>
+</html>

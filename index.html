@@ -4,234 +4,229 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jacob Engel | Systems and networks</title>
-<meta name="description" content="Jacob Engel works on systems and networks for K-12 schools.">
+<meta name="description" content="Jacob Engel looks after networks, accounts and devices for Minnesota charter schools, and publishes the tools and baselines behind the work.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..150,400..900&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
 <style>
-  :root {
-    --blue: #1f2fd6;
-    --ink: #0d1452;
-    --yellow: #ffd23f;
-    --coral: #ff6b57;
-    --mint: #5fe3b5;
-    --pink: #ffb3dc;
-    --pale: #eef0ff;
-    --pad: clamp(1.25rem, 5vw, 5rem);
+  .hero { min-height: calc(100vh - 4.5rem); min-height: calc(100svh - 4.5rem); padding: clamp(1rem, 3vh, 2rem) var(--pad) clamp(2rem, 6vh, 4rem); display: flex; flex-direction: column; justify-content: space-between; gap: 2.5rem; }
+  h1 { font-size: clamp(2.6rem, 8vw, 8rem); font-weight: 850; font-stretch: 125%; line-height: .95; letter-spacing: -.03em; }
+  .intro { margin-top: 1.25rem; font-size: clamp(1.125rem, 1.6vw, 1.4rem); line-height: 1.45; max-width: 58ch; text-wrap: balance; }
+
+  /* Switch */
+  .switch {
+    background: linear-gradient(#f4f6fa, #cfd5e0); color: #2b3245; border-radius: 10px;
+    padding: clamp(.8rem, 1.6vw, 1.5rem); display: flex; align-items: center; gap: clamp(1rem, 2vw, 2rem);
+    box-shadow: inset 0 1px 0 #fff, inset 0 -3px 0 #a5adbd, 0 24px 40px -18px #060b3c;
   }
-  * { box-sizing: border-box; margin: 0; }
-  body { background: var(--blue); color: #fff; font: 400 1.125rem/1.6 "Instrument Sans", system-ui, sans-serif; }
-  a { color: inherit; }
-  a:focus-visible { outline: 3px solid var(--yellow); outline-offset: 4px; }
-  h1, h2, h3 { font-family: "Anybody", system-ui, sans-serif; text-wrap: balance; }
-
-  .hero {
-    position: relative; min-height: 100vh; min-height: 100svh;
-    display: flex; flex-direction: column; justify-content: flex-end;
-    padding: 58vh var(--pad) clamp(2rem, 6vh, 4rem); overflow: hidden;
+  .label { flex: none; font-size: .8rem; line-height: 1.35; }
+  .label b { display: block; font-size: .95rem; }
+  .status { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #16a45c; margin-right: .4em; }
+  .down .status { background: #e07a00; }
+  .ports { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(.8rem, 1.6vw, 1.6rem); }
+  .block { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+  .port { border: 0; background: none; padding: 3px; border-radius: 6px; display: block; min-width: 0; }
+  .port:hover { background: #ffffffb0; }
+  .port:focus-visible { outline-color: var(--ink); outline-offset: 0; }
+  .port[aria-pressed=true] { background: #fff; box-shadow: 0 0 0 2.5px var(--ink); }
+  .port svg { display: block; width: 100%; overflow: visible; }
+  .port text { font: 600 9px "Instrument Sans", sans-serif; fill: #2b3245; }
+  .glow { fill: var(--v); transition: fill .25s; }
+  .off .glow { fill: #20242f; }
+  .led { fill: #16c469; }
+  .off .led { fill: #8a92a3; }
+  .down .port:not(.off) .led { fill: #ff9d1c; }
+  @media (prefers-reduced-motion: no-preference) {
+    .port:not(.off) .act { animation: blink var(--s) steps(1) infinite; }
+    .down .act { animation: none !important; }
   }
-  canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
-  .hero > div { position: relative; pointer-events: none; }
-  .hero a { pointer-events: auto; }
-  h1 { font-size: clamp(2.75rem, 10.5vw, 10rem); font-weight: 850; font-stretch: 125%; line-height: .88; letter-spacing: -.03em; }
-  .intro { display: flex; flex-wrap: wrap; gap: 1.5rem 3rem; align-items: center; justify-content: space-between; margin-top: 1.75rem; }
-  .intro p { max-width: 34ch; font-size: clamp(1.125rem, 1.6vw, 1.4rem); line-height: 1.45; }
-  .button {
-    display: inline-block; padding: .9rem 1.6rem; border-radius: 8px;
-    background: var(--yellow); color: var(--ink); font-weight: 600; text-decoration: none;
-    transition: background .2s;
+  @keyframes blink { 0%, 100% { opacity: 1; } 22% { opacity: .25; } 34% { opacity: 1; } 61% { opacity: .25; } 70% { opacity: 1; } }
+
+  /* Port settings */
+  .panel { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.5fr) minmax(0, 1.25fr); gap: 1.5rem clamp(1.5rem, 3vw, 3.5rem); margin-top: 1.75rem; align-items: start; }
+  .hero .panel h2 { font: 600 1.35rem/1.3 "Instrument Sans", system-ui, sans-serif; letter-spacing: 0; }
+  .effect { min-height: 3em; line-height: 1.45; font-size: 1.05rem; margin-top: .25rem; }
+  .power { display: flex; align-items: center; gap: .7rem; background: none; border: 0; padding: .3rem 0; font-weight: 600; }
+  .track { width: 50px; height: 28px; border-radius: 14px; background: #0d1452; padding: 4px; transition: background .2s; }
+  .track::before { content: ""; display: block; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .2s; }
+  [aria-checked=true] .track { background: #12995a; }
+  [aria-checked=true] .track::before { transform: translateX(22px); }
+  .vlans { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
+  .vlan { background: #17239f; border: 0; border-radius: 8px; padding: .5rem .85rem; font-size: 1rem; }
+  .vlan i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; background: var(--v); margin-right: .5em; }
+  .vlan:hover:not(:disabled):not([aria-pressed=true]) { background: var(--ink); }
+  .vlan[aria-pressed=true] { background: #fff; color: var(--ink); font-weight: 600; }
+  .vlan:disabled { opacity: .5; cursor: not-allowed; }
+  .hero .cli { background: var(--ink); border-radius: 8px; padding: .85rem 1rem; font: .85rem/1.65 var(--mono); min-height: 5.9em; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .reset { background: none; border: 0; padding: .4rem 0; margin-top: .3rem; font-size: 1rem; text-decoration: underline; text-underline-offset: 3px; }
+
+  .certs { background: var(--ink); padding: clamp(4rem, 8vw, 6.5rem) var(--pad); }
+  .next { margin-top: 1.5rem; }
+  .certs ul { list-style: none; padding: 0; margin-top: 2rem; display: flex; flex-wrap: wrap; gap: .5rem 2.5rem; font-size: clamp(1.2rem, 2vw, 1.6rem); }
+
+  @media (max-width: 1000px) {
+    .panel { grid-template-columns: 1fr 1fr; }
+    .panel > :last-child { grid-column: 1 / -1; }
   }
-  .button:hover { background: #fff; }
-
-  .work { background: var(--pale); color: var(--ink); padding: clamp(4rem, 11vw, 9rem) var(--pad); }
-  h2 { font-size: clamp(2rem, 5vw, 4.25rem); font-weight: 800; font-stretch: 115%; line-height: 1; letter-spacing: -.02em; max-width: 15ch; }
-  .jobs { margin-top: clamp(2.5rem, 6vw, 5rem); }
-  .job { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 3rem; padding: 2rem 0; position: relative; }
-  .job::before { content: ""; position: absolute; top: 0; left: 0; height: 8px; width: 100%; border-radius: 8px; background: var(--c); }
-  .job h3 { font-size: clamp(1.4rem, 2.6vw, 2.1rem); font-weight: 700; line-height: 1.15; padding-top: 1rem; }
-  .job p { max-width: 48ch; padding-top: 1rem; }
-
-  .certs { background: var(--yellow); color: var(--ink); padding: clamp(4rem, 9vw, 7rem) var(--pad); }
-  .certs ul { list-style: none; padding: 0; margin-top: 2.5rem; display: flex; flex-wrap: wrap; gap: .3em 1em; font: 700 clamp(1.4rem, 3.6vw, 3rem)/1.2 "Anybody", system-ui, sans-serif; }
-
-  footer { padding: clamp(3rem, 7vw, 5rem) var(--pad); display: flex; flex-wrap: wrap; gap: 1rem 3rem; justify-content: space-between; }
-
-  @media (max-width: 700px) { .job { grid-template-columns: 1fr; gap: 0; } }
+  @media (max-width: 700px) {
+    .hero { justify-content: flex-start; }
+    .switch { flex-direction: column; align-items: stretch; }
+    .label { display: flex; justify-content: space-between; }
+    .ports, .panel { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
 <body>
+<script src="site.js"></script>
 
 <header class="hero">
-  <canvas id="cables" aria-hidden="true"></canvas>
   <div>
-    <h1>Jacob<br>Engel</h1>
-    <div class="intro">
-      <p>I keep systems and networks running for <span style="white-space:nowrap">K-12</span> schools.</p>
-      <a class="button" href="https://github.com/jacobe-us">See my GitHub</a>
-    </div>
+    <h1>Jacob Engel</h1>
+    <p class="intro">I look after the networks, accounts and devices that Minnesota charter schools depend on. When the same job comes up at a second school, I automate it.</p>
   </div>
+
+  <section aria-label="Interactive network switch">
+    <div class="switch" id="switch">
+      <div class="label"><b>school-sw-01</b><span><span class="status"></span><span id="up"></span></span></div>
+      <div class="ports" id="ports"></div>
+    </div>
+    <div class="panel">
+      <div>
+        <h2 id="name"></h2>
+        <p class="effect" id="effect" aria-live="polite"></p>
+      </div>
+      <div>
+        <button class="power" id="power" role="switch"><span class="track"></span><span id="powerText"></span></button>
+        <div class="vlans" id="vlans" role="group" aria-label="VLAN"></div>
+      </div>
+      <div>
+        <div class="cli" id="cli"></div>
+        <button class="reset" id="reset">Reset the switch</button>
+      </div>
+    </div>
+  </section>
 </header>
 
 <main>
   <section class="work">
-    <h2>What I work on</h2>
+    <h2>Work you can inspect</h2>
+    <p class="lead">These started as real problems at real schools. I rebuilt them with the client details removed, so you can judge the work itself.</p>
     <div class="jobs">
-      <article class="job" style="--c: var(--coral)">
-        <h3>Networks</h3>
-        <p>Setting up, documenting and troubleshooting the wired and wireless networks that classrooms depend on.</p>
-      </article>
-      <article class="job" style="--c: var(--blue)">
-        <h3>Devices and accounts</h3>
-        <p>Managing iPads, Windows computers and user accounts so staff and students can sign in and get to work.</p>
-      </article>
-      <article class="job" style="--c: #16a87a">
-        <h3>Scripts and documentation</h3>
-        <p>Using PowerShell to automate repeat work, and writing down how things are set up so the next person can follow it.</p>
-      </article>
+      <article class="job"><h3>Account creation that survives a failure</h3><div><p>One PowerShell run creates a user in both Active Directory and Google Workspace. New accounts stay locked until both sides are verified. If the run dies halfway, it knows the last step it finished and picks up from there.</p><a href="https://github.com/jacobe-us/hybrid-school-user-provisioning-template">See the provisioning script</a></div></article>
+      <article class="job"><h3>A security baseline for school Windows PCs</h3><div><p>Sixteen documented Group Policies covering BitLocker, Windows LAPS, Defender, audit logging and keeping domain admins off workstations. Each one says where to link it, what it sets and how to prove it worked.</p><a href="https://github.com/jacobe-us/k12-gpo-baseline">See the Group Policy baseline</a></div></article>
+      <article class="job"><h3>Network reviews a school board can act on</h3><div><p>A complete worked review of a fictional K-8 school, from Wi-Fi and VLANs to firewall zones. Its gaps are scored against CIS Controls, NIST CSF 2.0 and the K-12 security frameworks, then put in the order to fix them.</p><a href="https://github.com/jacobe-us/k12-unifi-network-reference">See the network review and toolkit</a></div></article>
+      <article class="job"><h3>Printers and iPads, without the desk visits</h3><div><p>Printers install themselves at startup and set each person’s default at <span class="nb">sign-in</span>. For shared iPads, a sample assessment shows how to follow up when only part of a cart gets its restrictions.</p><a href="https://github.com/jacobe-us/gpo-printer-deploy-template">See the printer deployment</a></div></article>
     </div>
   </section>
-
   <section class="certs">
     <h2>Certifications</h2>
-    <ul>
-      <li>CompTIA A+</li>
-      <li>Network+</li>
-      <li>Security+</li>
-      <li>AWS Cloud Practitioner</li>
-    </ul>
+    <ul><li>CompTIA A+</li><li>CompTIA Network+</li><li>CompTIA Security+</li><li>AWS Certified Cloud Practitioner</li></ul>
+    <p class="next">Now studying for Microsoft AZ-104, Azure Administrator.</p>
   </section>
 </main>
 
-<footer>
-  <span>Jacob Engel</span>
-  <a href="https://github.com/jacobe-us">github.com/jacobe-us</a>
-</footer>
+<footer><span>Jacob Engel</span><a href="https://github.com/jacobe-us">github.com/jacobe-us</a></footer>
 
 <script>
 (() => {
-  const canvas = document.getElementById('cables');
-  const ctx = canvas.getContext('2d');
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const COLORS = [['#ff6b57', '#b93626'], ['#ffd23f', '#b98a00'], ['#5fe3b5', '#1d9a70'], ['#ffb3dc', '#c0629a'], ['#ffffff', '#98a2ee']];
-  const POINTS = 26, PANEL = 46;
-  const mouse = { x: -999, y: -999, dx: 0, dy: 0 };
-  let W, H, ports = [], cables = [], visible = true, lastWidth = 0;
+  const VLANS = { 10: ['Staff', '#4b9dff'], 20: ['Students', '#35d07f'], 30: ['Guest', '#ffb02e'], 40: ['Cameras', '#ff6a8d'] };
+  // name, home VLAN, what happens when it is shut, what happens on the wrong VLAN
+  const ap = r => [`${r} access point`, 10, `Wi-Fi is out in ${r}.`, 'The access point can no longer reach its controller.'];
+  const pc = r => [`${r} teacher PC`, 10, 'The teacher just lost the network mid-lesson.', 'The teacher can no longer open the staff file share.'];
+  const lab = n => [`Lab computer ${n}`, 20, 'This student needs a different computer.', 'This computer no longer gets the student network rules.'];
+  const cam = r => [`${r} camera`, 40, 'The recorder has stopped getting video from this camera.', 'The recorder can no longer find this camera.'];
+  const DEVICES = [
+    ap('Room 101'), pc('Room 101'), ap('Room 102'), pc('Room 102'), ap('Room 103'), pc('Room 103'),
+    lab(1), lab(2), lab(3), lab(4), lab(5), lab(6),
+    ['Office printer', 10, 'Print jobs are piling up in the queue.', 'Staff computers can no longer find the printer.'],
+    ['Front desk PC', 10, 'The front desk is offline.', 'The front desk can no longer open the staff file share.'],
+    ap('the library'), ['Library catalog PC', 20, 'Nobody can look up a book.', 'This computer no longer gets the student network rules.'],
+    cam('Main entrance'), cam('Parking lot'), cam('Gym'), cam('Hallway'),
+    ['Visitor kiosk', 30, 'Visitors have to sign in on paper.', 'A visitor device is now on an internal network.'],
+    ['Lobby display', 30, 'The lobby screen is offline.', 'The lobby screen is now on an internal network.'],
+    ap('the gym'),
+    ['Uplink to the core switch', 0, 'That was the uplink. Every device on this switch just lost the rest of the network.', '']
+  ];
+  DEVICES[14][0] = 'Library access point'; DEVICES[22][0] = 'Gym access point';
 
-  function build() {
-    const box = canvas.getBoundingClientRect();
-    const dpr = Math.min(devicePixelRatio || 1, 2);
-    W = box.width; H = box.height;
-    canvas.width = W * dpr; canvas.height = H * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (W === lastWidth) return;
-    lastWidth = W;
+  const $ = id => document.getElementById(id);
+  const UPLINK = 23;
+  let state, selected = 6;
+  const fresh = () => DEVICES.map(d => ({ on: true, vlan: d[1] }));
+  const iface = i => 'gi1/0/' + (i + 1);
 
-    const pairs = W < 700 ? 5 : 9, count = pairs * 2;
-    ports = Array.from({ length: count }, (_, i) => W * (i + .5) / count);
-    // Pair up ports so the cables cross each other
-    const free = ports.map((_, i) => i);
-    cables = [];
-    for (let c = 0; c < pairs; c++) {
-      const a = free.shift();
-      const b = free.splice(Math.min(free.length - 1, (c * 5 + 3) % 7), 1)[0];
-      const x1 = ports[a], x2 = ports[b];
-      const drop = Math.min(innerHeight, H) * (.2 + ((c * 37) % 100) / 100 * .3);
-      const length = 2 * Math.hypot((x2 - x1) / 2, drop);
-      cables.push({
-        color: COLORS[c % COLORS.length], rest: length / (POINTS - 1), t: c / pairs,
-        pts: Array.from({ length: POINTS }, (_, i) => {
-          const x = x1 + (x2 - x1) * i / (POINTS - 1);
-          return { x, y: PANEL, px: x, py: PANEL };
-        })
-      });
+  // Two blocks of 12, odd ports on top and even ports below, like a real switch
+  const buttons = [];
+  for (let b = 0; b < 2; b++) {
+    const block = document.createElement('div');
+    block.className = 'block';
+    for (let row = 0; row < 2; row++) for (let col = 0; col < 6; col++) {
+      const i = b * 12 + col * 2 + row, el = document.createElement('button');
+      el.className = 'port';
+      el.style.setProperty('--s', (0.7 + (i * 37 % 11) / 8) + 's');
+      const jack = 'M5 11V31H39V11H31V7H27V3H17V7H13V11Z';
+      const pins = Array.from({ length: 8 }, (_, p) => `<rect x="${10.6 + p * 3}" y="24" width="1.6" height="7" fill="#e9c46a"/>`).join('');
+      const face = `<rect x="1" y="0" width="42" height="34" rx="2.5" fill="#3a4152"/><path class="glow" d="${jack}"/><path d="M9 14V31H35V14H28V10H16V14Z" fill="#000" opacity=".42"/>${pins}<rect class="led" x="4" y="3" width="6" height="3.5" rx="1"/><rect class="led act" x="34" y="3" width="6" height="3.5" rx="1"/>`;
+      el.innerHTML = row
+        ? `<svg viewBox="0 0 44 46"><g transform="matrix(1 0 0 -1 0 34)">${face}</g><text x="22" y="44" text-anchor="middle">${i + 1}</text></svg>`
+        : `<svg viewBox="0 0 44 46"><text x="22" y="8" text-anchor="middle">${i + 1}</text><g transform="translate(0 12)">${face}</g></svg>`;
+      el.onclick = () => { selected = i; render(`interface ${iface(i)}`); };
+      buttons[i] = el;
+      block.append(el);
     }
-    if (still) for (let i = 0; i < 500; i++) step();
+    $('ports').append(block);
   }
 
-  function step() {
-    for (const c of cables) {
-      const p = c.pts;
-      for (let i = 1; i < POINTS - 1; i++) {
-        const q = p[i];
-        const vx = (q.x - q.px) * .985, vy = (q.y - q.py) * .985;
-        q.px = q.x; q.py = q.y;
-        q.x += vx; q.y += vy + .35;
-        const d = Math.hypot(q.x - mouse.x, q.y - mouse.y);
-        if (d < 90) {
-          const f = 1 - d / 90;
-          q.x += mouse.dx * f * .3; q.y += mouse.dy * f * .3;
-        }
-      }
-      for (let k = 0; k < 14; k++) {
-        for (let i = 0; i < POINTS - 1; i++) {
-          const a = p[i], b = p[i + 1];
-          const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || .001;
-          const m = (d - c.rest) / d / 2;
-          if (i > 0) { a.x += dx * m; a.y += dy * m; }
-          if (i < POINTS - 2) { b.x -= dx * m; b.y -= dy * m; }
-        }
-      }
-      c.t = (c.t + .0025) % 1;
-    }
-    mouse.dx *= .8; mouse.dy *= .8;
+  for (const id in VLANS) {
+    const el = document.createElement('button');
+    el.className = 'vlan'; el.dataset.id = id;
+    el.style.setProperty('--v', VLANS[id][1]);
+    el.innerHTML = `<i></i>${id} ${VLANS[id][0]}`;
+    el.onclick = () => { state[selected].vlan = +id; render(`interface ${iface(selected)}`, `switchport access vlan ${id}`); };
+    $('vlans').append(el);
   }
 
-  function trace(p, offset) {
-    ctx.beginPath();
-    ctx.moveTo(p[0].x + offset, p[0].y);
-    for (let i = 1; i < POINTS - 1; i++) {
-      ctx.quadraticCurveTo(p[i].x + offset, p[i].y, (p[i].x + p[i + 1].x) / 2 + offset, (p[i].y + p[i + 1].y) / 2);
-    }
-    ctx.lineTo(p[POINTS - 1].x + offset, p[POINTS - 1].y);
+  $('power').onclick = () => {
+    const p = state[selected];
+    p.on = !p.on;
+    render(`interface ${iface(selected)}`, p.on ? 'no shutdown' : 'shutdown');
+  };
+  $('reset').onclick = () => { state = fresh(); render(`interface ${iface(selected)}`); };
+
+  function effect() {
+    const d = DEVICES[selected], p = state[selected];
+    if (!p.on) return d[2];
+    if (!state[UPLINK].on) return 'This port is on, but the uplink on port 24 is shut, so it has nowhere to go.';
+    if (selected === UPLINK) return 'A trunk port that carries every VLAN to the rest of the school. Try not to shut it.';
+    return p.vlan === d[1] ? `Working normally on the ${VLANS[p.vlan][0]} network.` : d[3];
   }
 
-  function draw() {
-    ctx.clearRect(0, 0, W, H);
-    ctx.lineCap = ctx.lineJoin = 'round';
-    ctx.fillStyle = '#0d1452';
-    ctx.fillRect(0, 0, W, PANEL - 8);
-    const size = W < 700 ? 9 : 12;
-    for (const c of cables) {
-      ctx.strokeStyle = c.color[1]; ctx.lineWidth = size; trace(c.pts, 0); ctx.stroke();
-      ctx.strokeStyle = c.color[0]; ctx.lineWidth = size * .65; trace(c.pts, -size * .12); ctx.stroke();
-      // A small pulse of data travelling along the cable
-      const f = c.t * (POINTS - 1), i = Math.floor(f), r = f - i;
-      const a = c.pts[i], b = c.pts[Math.min(i + 1, POINTS - 1)];
-      ctx.fillStyle = '#0d1452';
-      ctx.beginPath();
-      ctx.arc(a.x + (b.x - a.x) * r, a.y + (b.y - a.y) * r, size * .28, 0, 7);
-      ctx.fill();
-      for (const e of [c.pts[0], c.pts[POINTS - 1]]) {
-        ctx.fillStyle = c.color[0];
-        ctx.fillRect(e.x - size * .9, PANEL - 24, size * 1.8, 28);
-        ctx.fillStyle = c.color[1];
-        ctx.fillRect(e.x - size * .9, PANEL - 2, size * 1.8, 6);
-      }
+  function render(line, command) {
+    state.forEach((p, i) => {
+      const el = buttons[i], v = i === UPLINK ? 'Trunk' : `VLAN ${p.vlan} ${VLANS[p.vlan][0]}`;
+      el.classList.toggle('off', !p.on);
+      el.style.setProperty('--v', i === UPLINK ? '#ffffff' : VLANS[p.vlan][1]);
+      el.setAttribute('aria-pressed', i === selected);
+      el.setAttribute('aria-label', `Port ${i + 1}, ${DEVICES[i][0]}, ${v}, ${p.on ? 'on' : 'off'}`);
+      el.title = `${DEVICES[i][0]} (${v})`;
+    });
+    const p = state[selected];
+    $('switch').classList.toggle('down', !state[UPLINK].on);
+    $('up').textContent = state[UPLINK].on ? `${state.filter(s => s.on).length} of 24 up` : 'Uplink down';
+    $('name').textContent = `Port ${selected + 1}: ${DEVICES[selected][0]}`;
+    $('effect').textContent = effect();
+    $('power').setAttribute('aria-checked', p.on);
+    $('powerText').textContent = p.on ? 'Port on' : 'Port off';
+    for (const el of $('vlans').children) {
+      el.disabled = selected === UPLINK;
+      el.setAttribute('aria-pressed', selected !== UPLINK && +el.dataset.id === p.vlan);
     }
+    $('cli').textContent = `school-sw-01(config)# ${line}\nschool-sw-01(config-if)# ${command || ''}`;
   }
 
-  function loop() {
-    if (visible) { step(); draw(); }
-    requestAnimationFrame(loop);
-  }
-
-  const hero = canvas.parentElement;
-  hero.addEventListener('pointermove', e => {
-    const box = canvas.getBoundingClientRect();
-    const x = e.clientX - box.left, y = e.clientY - box.top;
-    if (mouse.x > -900) {
-      mouse.dx = Math.max(-40, Math.min(40, x - mouse.x));
-      mouse.dy = Math.max(-40, Math.min(40, y - mouse.y));
-    }
-    mouse.x = x; mouse.y = y;
-  });
-  hero.addEventListener('pointerleave', () => { mouse.x = mouse.y = -999; });
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(hero);
-  addEventListener('resize', () => { build(); draw(); });
-
-  build();
-  draw();
-  if (!still) loop();
+  state = fresh();
+  render(`interface ${iface(selected)}`);
 })();
 </script>
 </body>

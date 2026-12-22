@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Networking | Jacob Engel</title>
+<meta name="description" content="Three things to break and fix, then the notes behind them. The school, its addresses and its devices are made up, and everything runs in your browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..150,400..900&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<style>
+.rule { display: grid; grid-template-columns: 1.6rem 4.2rem 1fr auto; gap: .6rem; align-items: center; padding: .5rem .6rem; border-radius: 7px; }
+.rule.hit { background: #dfe3ff; }
+.rule.off { opacity: .55; }
+.map { width: 100%; display: block; }
+.map text { font: 600 11px "Instrument Sans", sans-serif; fill: #0d1452; text-anchor: middle; paint-order: stroke; stroke: #ffffffd0; stroke-width: 3px; }
+#aps .cols, #fix .cols, #fw .cols { grid-template-columns: 3fr 2fr; }
+#fix .cli { min-height: 19rem; }
+</style>
+</head>
+<body>
+<script src="site.js"></script>
+<header class="top">
+  <h1>Networking</h1>
+  <p>Three things to break and fix, then the notes behind them. The school, its addresses and its devices are made up, and everything runs in your browser.</p>
+</header>
+<main>
+<div class="labs">
+  <section>
+    <h2>Put the firewall rules in order</h2>
+    <p class="lead">A firewall reads its list from the top and stops at the first match. Right now the cameras can reach the internet, even though there is a rule to stop them. Move one rule to fix it.</p>
+    <div class="win" id="fw"></div>
+  </section>
+  <section>
+    <h2>Tune the Wi-Fi</h2>
+    <p class="lead">Six classrooms, six access points, and only three 2.4 GHz channels that don’t overlap. Get to zero clashes without leaving weak corners.</p>
+    <div class="win" id="aps"></div>
+  </section>
+  <section>
+    <h2>Close the ticket</h2>
+    <p class="lead">A teacher can’t work. Run the tests you need, then name the fault. Fewer tests is better.</p>
+    <div class="win" id="fix"></div>
+  </section>
+</div>
+<section class="work notes">
+  <h2>Notes for a school network</h2>
+  <div class="jobs">
+    <article class="job"><h3>Start with a VLAN plan</h3><div><p>Group devices by who they trust, not by which room they’re in. A small school rarely needs more than this.</p>
+<div class="scroll"><table><tr><th>VLAN</th><th>Who</th><th>Subnet</th><th>Can reach</th></tr>
+<tr><td>10</td><td>Staff</td><td>10.10.0.0/23</td><td>Servers, displays, printers, internet</td></tr>
+<tr><td>20</td><td>Students</td><td>10.20.0.0/21</td><td>Filtered internet</td></tr>
+<tr><td>30</td><td>Guest</td><td>10.30.0.0/22</td><td>Internet only</td></tr>
+<tr><td>40</td><td>Cameras</td><td>10.40.0.0/24</td><td>Nothing; the recorder connects to them</td></tr>
+<tr><td>50</td><td>Servers</td><td>10.50.0.0/24</td><td>What each service needs</td></tr>
+<tr><td>60</td><td>Displays</td><td>10.60.0.0/24</td><td>Internet, plus casting from staff</td></tr></table></div></div></article>
+    <article class="job"><h3>Size the subnets for a full school day</h3><div><p>A /24 gives 254 usable addresses. With one Chromebook per student plus phones, a student network can run out by second period. A /21 gives 2,046.</p><p>On guest Wi-Fi, a short DHCP lease such as two hours hands addresses back after an event.</p></div></article>
+    <article class="job"><h3>Two Wi-Fi names don’t mean two networks</h3><div><p>Staff and student names can both land on the same VLAN. Trace it: Wi-Fi name, then VLAN, then subnet, then firewall zone. If two groups end up on the same subnet, traffic between them may never cross the firewall, so no rule there can separate them.</p></div></article>
+    <article class="job"><h3>Access ports and trunks</h3><div><p>An access port carries one VLAN to one device. A trunk carries several, tagged, to a switch or access point. Ports for classroom devices should also be edge ports with BPDU guard, so a looped cable shuts one port instead of the building.</p>
+<pre>interface gi1/0/7
+ description Room 104 teacher PC
+ switchport mode access
+ switchport access vlan 10
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+
+interface gi1/0/24
+ description Uplink to core
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20,30,40,50,60</pre></div></article>
+    <article class="job"><h3>Test from the bottom up</h3><div><ol><li>Link: is the light on, and is the port up?</li><li>Address: is the IP from the right subnet? 169.254 means DHCP never answered.</li><li>Gateway: does it reply?</li><li>Outside by number: does 8.8.8.8 reply?</li><li>Names: does DNS resolve?</li><li>Application: is it only this one site or server?</li></ol><p>Each step rules out everything beneath it.</p></div></article>
+    <article class="job"><h3>Casting across VLANs</h3><div><p>Casting relies on multicast discovery, which doesn’t cross VLANs without help. Moving displays to their own network needs an mDNS reflector and a rule from staff to displays. Move one spare display first and test it from both staff and student Wi-Fi.</p></div></article>
+    <article class="job"><h3>Wi-Fi: more access points, less power</h3><div><p>Turning every access point to high makes them talk over each other. Lower power keeps each room on its own access point. On 2.4 GHz use only channels 1, 6 and 11, and push capable devices to 5 or 6 GHz.</p></div></article>
+    <article class="job"><h3>What to write down before a change</h3><div><ul><li>What works now, and how you tested it</li><li>The exact change, one at a time</li><li>What to test afterward, and from which network</li><li>How to undo it, and who decides</li></ul><a href="https://github.com/jacobe-us/k12-unifi-network-reference">See the full network review on GitHub</a></div></article>
+  </div>
+</section>
+</main>
+<footer><span>Jacob Engel</span><a href="https://github.com/jacobe-us">github.com/jacobe-us</a></footer>
+<script>
+// Firewall
+{
+  const ZONES = ['Staff', 'Students', 'Guest', 'Cameras', 'Servers', 'Displays'];
+  const start = () => [
+    { ok: true, src: 'Staff', dst: 'Servers', on: true },
+    { ok: true, src: 'Staff', dst: 'Displays', on: true },
+    { ok: true, src: 'Servers', dst: 'Cameras', on: true },
+    { ok: true, src: 'Any', dst: 'Internet', on: true },
+    { ok: false, src: 'Cameras', dst: 'Internet', on: true }
+  ];
+  const GOALS = [
+    ['Staff can open the file server', 'Staff', 'Servers', true],
+    ['Students can’t reach the servers', 'Students', 'Servers', false],
+    ['Guests get the internet and nothing inside', 'Guest', 'Internet', true],
+    ['The recorder can pull video from cameras', 'Servers', 'Cameras', true],
+    ['Cameras can’t reach the internet', 'Cameras', 'Internet', false]
+  ];
+  let rules = start(), src = 'Cameras', dst = 'Internet';
+  const match = (s, d) => rules.findIndex(r => r.on && (r.src === 'Any' || r.src === s) && r.dst === d);
+  const allowed = (s, d) => { const i = match(s, d); return i >= 0 && rules[i].ok; };
+  const verdict = () => {
+    if (src === dst) return `${src} to ${dst} is the same VLAN, so this traffic never reaches the firewall.`;
+    const i = match(src, dst);
+    return `${src} to ${dst}: ${allowed(src, dst) ? 'allowed' : 'blocked'} by ${i < 0 ? 'the default rule at the bottom' : 'rule ' + (i + 1)}.`;
+  };
+  lab('fw', () => {
+    const hit = src === dst ? -2 : match(src, dst);
+    const met = GOALS.filter(g => allowed(g[1], g[2]) === g[3]).length;
+    return `<div class="bar"><span>Rules between networks</span><button class="btn small" data-a="reset">Reset</button></div>
+    <div class="cols"><div>
+      ${rules.map((r, i) => `<div class="rule${i === hit ? ' hit' : ''}${r.on ? '' : ' off'}"><b>${i + 1}</b>
+        <span class="${r.ok ? 'ok' : 'bad'}">${r.ok ? 'Allow' : 'Block'}</span><span>${r.src} to ${r.dst}</span>
+        <span class="row"><button class="btn small" data-a="up:${r.src}-${r.dst}" ${i ? '' : 'disabled'} aria-label="Move ${r.src} to ${r.dst} up">Up</button>
+        <button class="btn small" data-a="down:${r.src}-${r.dst}" ${i < rules.length - 1 ? '' : 'disabled'} aria-label="Move ${r.src} to ${r.dst} down">Down</button>
+        <button class="btn small" data-a="toggle:${r.src}-${r.dst}" aria-label="Turn ${r.src} to ${r.dst} ${r.on ? 'off' : 'on'}">${r.on ? 'Turn off' : 'Turn on'}</button></span></div>`).join('')}
+      <div class="rule${hit === -1 ? ' hit' : ''}"><b>${rules.length + 1}</b><span class="bad">Block</span><span>Everything else (default)</span></div>
+    </div><div class="stack">
+      <h3>Send test traffic</h3>
+      <div class="row"><label>From <select data-a="src">${options(ZONES, src)}</select></label><label>to <select data-a="dst">${options([...ZONES, 'Internet'], dst)}</select></label></div>
+      <p class="msg">${verdict()}</p>
+      <h3>${met} of ${GOALS.length} goals met</h3>
+      ${GOALS.map(g => { const y = allowed(g[1], g[2]) === g[3]; return `<p><span class="${y ? 'ok' : 'bad'}">${y ? 'Yes' : 'No'}</span> ${g[0]}</p>`; }).join('')}
+    </div></div>`;
+  }, {
+    src: (_, e) => { src = e.value; return verdict(); },
+    dst: (_, e) => { dst = e.value; return verdict(); },
+    up: k => { move(k, -1); return verdict(); },
+    down: k => { move(k, 1); return verdict(); },
+    toggle: k => { const r = rules[at(k)]; r.on = !r.on; return verdict(); },
+    reset: () => { rules = start(); return 'Rules reset.'; }
+  });
+  function at(k) { return rules.findIndex(r => `${r.src}-${r.dst}` === k); }
+  function move(k, by) { const i = at(k), [r] = rules.splice(i, 1); rules.splice(i + by, 0, r); }
+}
+
+// Access points
+{
+  const COLOR = { 1: '#2f7de0', 6: '#d98200', 11: '#c93f78' }, REACH = { Low: 88, Medium: 128, High: 180 };
+  const start = () => Array.from({ length: 6 }, (_, i) => ({ room: 101 + i, x: 90 + (i % 3) * 160, y: 65 + Math.floor(i / 3) * 110, ch: 6, p: 'High' }));
+  let aps = start(), sel = 0;
+  const clashes = () => {
+    const out = [];
+    aps.forEach((a, i) => aps.slice(i + 1).forEach(b => {
+      if (a.ch === b.ch && Math.hypot(a.x - b.x, a.y - b.y) < Math.max(REACH[a.p], REACH[b.p]) * 1.3) out.push([a, b]);
+    }));
+    return out;
+  };
+  const weak = () => aps.filter(a => a.p === 'Low');
+  const summary = () => {
+    const c = clashes().length, w = weak().length;
+    return !c && !w ? 'Clean plan. Every room is covered and no neighbors share a channel.' : `${c} ${c === 1 ? 'pair is' : 'pairs are'} clashing. ${w ? `Weak corners in ${w} ${w === 1 ? 'room' : 'rooms'}.` : 'Every room is covered.'}`;
+  };
+  lab('aps', () => {
+    const c = clashes(), a = aps[sel];
+    return `<div class="bar"><span>Classroom wing, 2.4 GHz</span><button class="btn small" data-a="reset">Reset</button></div>
+    <div class="cols"><div><svg class="map" viewBox="0 0 500 240" role="img" aria-label="Floor plan. ${summary()}">
+      <defs><clipPath id="wing"><rect x="10" y="10" width="480" height="220"/></clipPath></defs>
+      <g clip-path="url(#wing)">${aps.map(p => `<circle cx="${p.x}" cy="${p.y}" r="${REACH[p.p]}" fill="${COLOR[p.ch]}" opacity=".17"/>`).join('')}</g>
+      ${aps.map(p => `<rect x="${p.x - 80}" y="${p.y - 55}" width="160" height="110" fill="none" stroke="#0d1452" stroke-width="2"/>`).join('')}
+      ${c.map(([p, q]) => `<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" stroke="#b3202c" stroke-width="3" stroke-dasharray="6 5"/>`).join('')}
+      ${aps.map((p, i) => `<circle cx="${p.x}" cy="${p.y}" r="17" fill="${COLOR[p.ch]}" ${i === sel ? 'stroke="#0d1452" stroke-width="4"' : ''}/><text x="${p.x}" y="${p.y + 5}" style="fill:#fff;stroke:none;font-size:14px">${p.ch}</text><text x="${p.x}" y="${p.y + 41}">Room ${p.room}</text>`).join('')}
+    </svg></div><div class="stack">
+      <h3>Pick an access point</h3>
+      <div class="row">${aps.map((p, i) => `<button class="btn" data-a="sel:${i}" aria-pressed="${i === sel}">${p.room}</button>`).join('')}</div>
+      <h3>Room ${a.room}: channel</h3>
+      <div class="row">${[1, 6, 11].map(n => `<button class="btn" data-a="ch:${n}" aria-pressed="${a.ch === n}">${n}</button>`).join('')}</div>
+      <h3>Room ${a.room}: power</h3>
+      <div class="row">${Object.keys(REACH).map(p => `<button class="btn" data-a="p:${p}" aria-pressed="${a.p === p}">${p}</button>`).join('')}<button class="btn" data-a="all">Use on all six</button></div>
+      <p class="msg">${summary()}</p>
+    </div></div>`;
+  }, {
+    sel: i => { sel = +i; return `Room ${aps[sel].room}`; },
+    ch: n => { aps[sel].ch = +n; return summary(); },
+    p: v => { aps[sel].p = v; return summary(); },
+    all: () => { aps.forEach(a => { a.p = aps[sel].p; }); return summary(); },
+    reset: () => { aps = start(); return summary(); }
+  });
+}
+
+// Troubleshooting
+{
+  const ip = (a, g) => `   IPv4 Address. . . : ${a}\n   Subnet Mask . . . : ${a.startsWith('169') ? '255.255.0.0' : '255.255.254.0'}\n   Default Gateway . : ${g}`;
+  const yes = h => `Reply from ${h}: bytes=32 time=2ms`, no = 'Request timed out.', far = 'PING: transmit failed. General failure.';
+  const dns = 'Name:    classroom.example\nAddress: 203.0.113.24', dead = 'DNS request timed out.\n*** Request to dns timed out';
+  const TESTS = ['ipconfig', 'ping the gateway', 'ping 8.8.8.8', 'nslookup classroom.example', 'ping fileserver (10.50.0.10)'];
+  const FAULTS = {
+    'DHCP isn’t answering': [[ip('169.254.18.7', ''), far, far, dead, far], 'The 169.254 address is the clue. Windows gave itself one because no DHCP server replied.'],
+    'DNS is down': [[ip('10.10.0.57', '10.10.0.1'), yes('10.10.0.1'), yes('8.8.8.8'), dead, yes('10.50.0.10')], 'Everything answers by number and nothing answers by name.'],
+    'The port is on the wrong VLAN': [[ip('10.30.0.57', '10.30.0.1'), yes('10.30.0.1'), yes('8.8.8.8'), dns, no], 'A staff PC with a 10.30 address is on the guest network. The internet works, but the file server is off limits.'],
+    'The gateway is set wrong on the PC': [[ip('10.10.0.57', '10.10.0.254'), no, no, dead, no], 'The address is right, but 10.10.0.254 isn’t the gateway. Staff use 10.10.0.1, so nothing leaves the subnet.'],
+    'The internet provider is down': [[ip('10.10.0.57', '10.10.0.1'), yes('10.10.0.1'), no, dead, yes('10.50.0.10')], 'The gateway and the file server both answer. Only things past the building fail.']
+  };
+  const names = Object.keys(FAULTS);
+  const TICKET = ['I can’t get to anything this morning.', 'No websites will open.', 'I can’t open my files on the S drive.', 'My computer has been offline since someone changed a setting.', 'Google Classroom won’t load for anyone in my hall.'];
+  let fault = 2, used = [], out = '', result = '';
+  lab('fix', () => `<div class="bar"><span>Room 104 teacher PC</span><button class="btn small" data-a="next">New ticket</button></div>
+    <div class="cols"><div class="cli">${out || 'C:\\> '}</div><div class="stack">
+      <p class="msg">“${TICKET[fault]}”</p>
+      <h3>Run a test</h3>
+      <div class="row">${TESTS.map((t, i) => `<button class="btn small" data-a="run:${i}">${t}</button>`).join('')}</div>
+      <h3>What’s wrong?</h3>
+      <div>${names.map((n, i) => `<button class="item" data-a="guess:${i}">${n}</button>`).join('')}</div>
+      ${result && `<p class="msg">${result}</p>`}
+    </div></div>`, {
+    run: i => { if (!used.includes(i)) used.push(i); const o = FAULTS[names[fault]][0][i]; out = (out ? out + '\n\n' : '') + `C:\\> ${TESTS[i]}\n${o}`; out = out.split('\n\n').slice(-4).join('\n\n'); return o; },
+    guess: i => {
+      const right = +i === fault, n = used.length;
+      result = right ? `<span class="ok">Correct, with ${n} ${n === 1 ? 'test' : 'tests'}.</span> ${FAULTS[names[fault]][1]}` : '<span class="bad">Not this one.</span> Look at which tests pass, not only the ones that fail.';
+      return result.replace(/<[^>]+>/g, '');
+    },
+    next: () => { fault = (fault + 1 + Math.floor(Math.random() * (names.length - 1))) % names.length; used = []; out = result = ''; return TICKET[fault]; }
+  });
+}
+</script>
+</body>
+</html>
