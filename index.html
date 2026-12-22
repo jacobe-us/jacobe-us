@@ -1,1 +1,238 @@
-Hello World
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jacob Engel | Systems and networks</title>
+<meta name="description" content="Jacob Engel works on systems and networks for K-12 schools.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..150,400..900&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue: #1f2fd6;
+    --ink: #0d1452;
+    --yellow: #ffd23f;
+    --coral: #ff6b57;
+    --mint: #5fe3b5;
+    --pink: #ffb3dc;
+    --pale: #eef0ff;
+    --pad: clamp(1.25rem, 5vw, 5rem);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--blue); color: #fff; font: 400 1.125rem/1.6 "Instrument Sans", system-ui, sans-serif; }
+  a { color: inherit; }
+  a:focus-visible { outline: 3px solid var(--yellow); outline-offset: 4px; }
+  h1, h2, h3 { font-family: "Anybody", system-ui, sans-serif; text-wrap: balance; }
+
+  .hero {
+    position: relative; min-height: 100vh; min-height: 100svh;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 58vh var(--pad) clamp(2rem, 6vh, 4rem); overflow: hidden;
+  }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
+  .hero > div { position: relative; pointer-events: none; }
+  .hero a { pointer-events: auto; }
+  h1 { font-size: clamp(2.75rem, 10.5vw, 10rem); font-weight: 850; font-stretch: 125%; line-height: .88; letter-spacing: -.03em; }
+  .intro { display: flex; flex-wrap: wrap; gap: 1.5rem 3rem; align-items: center; justify-content: space-between; margin-top: 1.75rem; }
+  .intro p { max-width: 34ch; font-size: clamp(1.125rem, 1.6vw, 1.4rem); line-height: 1.45; }
+  .button {
+    display: inline-block; padding: .9rem 1.6rem; border-radius: 8px;
+    background: var(--yellow); color: var(--ink); font-weight: 600; text-decoration: none;
+    transition: background .2s;
+  }
+  .button:hover { background: #fff; }
+
+  .work { background: var(--pale); color: var(--ink); padding: clamp(4rem, 11vw, 9rem) var(--pad); }
+  h2 { font-size: clamp(2rem, 5vw, 4.25rem); font-weight: 800; font-stretch: 115%; line-height: 1; letter-spacing: -.02em; max-width: 15ch; }
+  .jobs { margin-top: clamp(2.5rem, 6vw, 5rem); }
+  .job { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 3rem; padding: 2rem 0; position: relative; }
+  .job::before { content: ""; position: absolute; top: 0; left: 0; height: 8px; width: 100%; border-radius: 8px; background: var(--c); }
+  .job h3 { font-size: clamp(1.4rem, 2.6vw, 2.1rem); font-weight: 700; line-height: 1.15; padding-top: 1rem; }
+  .job p { max-width: 48ch; padding-top: 1rem; }
+
+  .certs { background: var(--yellow); color: var(--ink); padding: clamp(4rem, 9vw, 7rem) var(--pad); }
+  .certs ul { list-style: none; padding: 0; margin-top: 2.5rem; display: flex; flex-wrap: wrap; gap: .3em 1em; font: 700 clamp(1.4rem, 3.6vw, 3rem)/1.2 "Anybody", system-ui, sans-serif; }
+
+  footer { padding: clamp(3rem, 7vw, 5rem) var(--pad); display: flex; flex-wrap: wrap; gap: 1rem 3rem; justify-content: space-between; }
+
+  @media (max-width: 700px) { .job { grid-template-columns: 1fr; gap: 0; } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <canvas id="cables" aria-hidden="true"></canvas>
+  <div>
+    <h1>Jacob<br>Engel</h1>
+    <div class="intro">
+      <p>I keep systems and networks running for <span style="white-space:nowrap">K-12</span> schools.</p>
+      <a class="button" href="https://github.com/jacobe-us">See my GitHub</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="work">
+    <h2>What I work on</h2>
+    <div class="jobs">
+      <article class="job" style="--c: var(--coral)">
+        <h3>Networks</h3>
+        <p>Setting up, documenting and troubleshooting the wired and wireless networks that classrooms depend on.</p>
+      </article>
+      <article class="job" style="--c: var(--blue)">
+        <h3>Devices and accounts</h3>
+        <p>Managing iPads, Windows computers and user accounts so staff and students can sign in and get to work.</p>
+      </article>
+      <article class="job" style="--c: #16a87a">
+        <h3>Scripts and documentation</h3>
+        <p>Using PowerShell to automate repeat work, and writing down how things are set up so the next person can follow it.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="certs">
+    <h2>Certifications</h2>
+    <ul>
+      <li>CompTIA A+</li>
+      <li>Network+</li>
+      <li>Security+</li>
+      <li>AWS Cloud Practitioner</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <span>Jacob Engel</span>
+  <a href="https://github.com/jacobe-us">github.com/jacobe-us</a>
+</footer>
+
+<script>
+(() => {
+  const canvas = document.getElementById('cables');
+  const ctx = canvas.getContext('2d');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const COLORS = [['#ff6b57', '#b93626'], ['#ffd23f', '#b98a00'], ['#5fe3b5', '#1d9a70'], ['#ffb3dc', '#c0629a'], ['#ffffff', '#98a2ee']];
+  const POINTS = 26, PANEL = 46;
+  const mouse = { x: -999, y: -999, dx: 0, dy: 0 };
+  let W, H, ports = [], cables = [], visible = true, lastWidth = 0;
+
+  function build() {
+    const box = canvas.getBoundingClientRect();
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    W = box.width; H = box.height;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (W === lastWidth) return;
+    lastWidth = W;
+
+    const pairs = W < 700 ? 5 : 9, count = pairs * 2;
+    ports = Array.from({ length: count }, (_, i) => W * (i + .5) / count);
+    // Pair up ports so the cables cross each other
+    const free = ports.map((_, i) => i);
+    cables = [];
+    for (let c = 0; c < pairs; c++) {
+      const a = free.shift();
+      const b = free.splice(Math.min(free.length - 1, (c * 5 + 3) % 7), 1)[0];
+      const x1 = ports[a], x2 = ports[b];
+      const drop = Math.min(innerHeight, H) * (.2 + ((c * 37) % 100) / 100 * .3);
+      const length = 2 * Math.hypot((x2 - x1) / 2, drop);
+      cables.push({
+        color: COLORS[c % COLORS.length], rest: length / (POINTS - 1), t: c / pairs,
+        pts: Array.from({ length: POINTS }, (_, i) => {
+          const x = x1 + (x2 - x1) * i / (POINTS - 1);
+          return { x, y: PANEL, px: x, py: PANEL };
+        })
+      });
+    }
+    if (still) for (let i = 0; i < 500; i++) step();
+  }
+
+  function step() {
+    for (const c of cables) {
+      const p = c.pts;
+      for (let i = 1; i < POINTS - 1; i++) {
+        const q = p[i];
+        const vx = (q.x - q.px) * .985, vy = (q.y - q.py) * .985;
+        q.px = q.x; q.py = q.y;
+        q.x += vx; q.y += vy + .35;
+        const d = Math.hypot(q.x - mouse.x, q.y - mouse.y);
+        if (d < 90) {
+          const f = 1 - d / 90;
+          q.x += mouse.dx * f * .3; q.y += mouse.dy * f * .3;
+        }
+      }
+      for (let k = 0; k < 14; k++) {
+        for (let i = 0; i < POINTS - 1; i++) {
+          const a = p[i], b = p[i + 1];
+          const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || .001;
+          const m = (d - c.rest) / d / 2;
+          if (i > 0) { a.x += dx * m; a.y += dy * m; }
+          if (i < POINTS - 2) { b.x -= dx * m; b.y -= dy * m; }
+        }
+      }
+      c.t = (c.t + .0025) % 1;
+    }
+    mouse.dx *= .8; mouse.dy *= .8;
+  }
+
+  function trace(p, offset) {
+    ctx.beginPath();
+    ctx.moveTo(p[0].x + offset, p[0].y);
+    for (let i = 1; i < POINTS - 1; i++) {
+      ctx.quadraticCurveTo(p[i].x + offset, p[i].y, (p[i].x + p[i + 1].x) / 2 + offset, (p[i].y + p[i + 1].y) / 2);
+    }
+    ctx.lineTo(p[POINTS - 1].x + offset, p[POINTS - 1].y);
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.lineCap = ctx.lineJoin = 'round';
+    ctx.fillStyle = '#0d1452';
+    ctx.fillRect(0, 0, W, PANEL - 8);
+    const size = W < 700 ? 9 : 12;
+    for (const c of cables) {
+      ctx.strokeStyle = c.color[1]; ctx.lineWidth = size; trace(c.pts, 0); ctx.stroke();
+      ctx.strokeStyle = c.color[0]; ctx.lineWidth = size * .65; trace(c.pts, -size * .12); ctx.stroke();
+      // A small pulse of data travelling along the cable
+      const f = c.t * (POINTS - 1), i = Math.floor(f), r = f - i;
+      const a = c.pts[i], b = c.pts[Math.min(i + 1, POINTS - 1)];
+      ctx.fillStyle = '#0d1452';
+      ctx.beginPath();
+      ctx.arc(a.x + (b.x - a.x) * r, a.y + (b.y - a.y) * r, size * .28, 0, 7);
+      ctx.fill();
+      for (const e of [c.pts[0], c.pts[POINTS - 1]]) {
+        ctx.fillStyle = c.color[0];
+        ctx.fillRect(e.x - size * .9, PANEL - 24, size * 1.8, 28);
+        ctx.fillStyle = c.color[1];
+        ctx.fillRect(e.x - size * .9, PANEL - 2, size * 1.8, 6);
+      }
+    }
+  }
+
+  function loop() {
+    if (visible) { step(); draw(); }
+    requestAnimationFrame(loop);
+  }
+
+  const hero = canvas.parentElement;
+  hero.addEventListener('pointermove', e => {
+    const box = canvas.getBoundingClientRect();
+    const x = e.clientX - box.left, y = e.clientY - box.top;
+    if (mouse.x > -900) {
+      mouse.dx = Math.max(-40, Math.min(40, x - mouse.x));
+      mouse.dy = Math.max(-40, Math.min(40, y - mouse.y));
+    }
+    mouse.x = x; mouse.y = y;
+  });
+  hero.addEventListener('pointerleave', () => { mouse.x = mouse.y = -999; });
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(hero);
+  addEventListener('resize', () => { build(); draw(); });
+
+  build();
+  draw();
+  if (!still) loop();
+})();
+</script>
+</body>
+</html>
