@@ -20,33 +20,34 @@
 </style>
 </head>
 <body>
+<script src="site-data.js"></script>
 <script src="site.js"></script>
 <header class="top">
-  <h1>Networking</h1>
-  <p>Three things to break and fix, then the notes behind them. The school, its addresses and its devices are made up, and everything runs in your browser.</p>
+  <div><h1>Networking</h1><p>Three things to break and fix, then the notes behind them. The school, its addresses and its devices are made up, and everything runs in your browser.</p></div>
+  <figure><img src="img/networking-screen.webp" width="1760" height="1100" alt="A network map with switches, access points and VLANs"><figcaption>AI-generated scene with a made-up screen, not a real product.</figcaption></figure>
 </header>
 <main>
 <div class="labs">
   <section>
-    <h2>Put the firewall rules in order</h2>
+    <h2 id="put-the-firewall-rules-in-order">Put the firewall rules in order</h2>
     <p class="lead">This simulated firewall checks its rules from the top, applies the first match and blocks everything else. Right now the cameras can reach the internet, even though there is a rule to stop them. Move one rule to fix it.</p>
     <div class="win" id="fw"></div>
   </section>
   <section>
-    <h2>Tune the Wi-Fi</h2>
+    <h2 id="tune-the-wi-fi">Tune the Wi-Fi</h2>
     <p class="lead">A channel-reuse puzzle: six classrooms, six access points, and three 20 MHz channels that don’t overlap on 2.4 GHz in the US. Get to zero clashes without dropping to low power. It uses distance only, so a real design still needs a survey.</p>
     <div class="win" id="aps"></div>
   </section>
   <section>
-    <h2>Close the ticket</h2>
+    <h2 id="close-the-ticket">Close the ticket</h2>
     <p class="lead">A teacher can’t work. Gather enough evidence to prove the fault, then name it. A lucky guess doesn’t count.</p>
     <div class="win" id="fix"></div>
   </section>
 </div>
 <section class="work notes">
-  <h2>Notes for a school network</h2>
+  <h2 id="notes-for-a-school-network">Notes for a school network</h2>
   <div class="jobs">
-    <article class="job"><h3>Start with a VLAN plan</h3><div><p>Group devices by who they trust, not by which room they’re in. A small school rarely needs more than this.</p>
+    <article class="job" id="start-with-a-vlan-plan"><h3>Start with a VLAN plan</h3><div><p>Group devices by who they trust, not by which room they’re in. A small school rarely needs more than this.</p>
 <div class="scroll"><table><tr><th>VLAN</th><th>Who</th><th>Subnet</th><th>Can reach</th></tr>
 <tr><td>10</td><td>Staff</td><td>10.10.0.0/23</td><td>Servers, displays, printers, internet</td></tr>
 <tr><td>20</td><td>Students</td><td>10.20.0.0/21</td><td>Filtered internet</td></tr>
@@ -55,9 +56,9 @@
 <tr><td>50</td><td>Servers</td><td>10.50.0.0/24</td><td>What each service needs</td></tr>
 <tr><td>60</td><td>Displays</td><td>10.60.0.0/24</td><td>Internet, plus casting from staff</td></tr>
 <tr><td>99</td><td>Management</td><td>10.99.0.0/24</td><td>Switches and access points, reached only by IT</td></tr></table></div></div></article>
-    <article class="job"><h3>Size the subnets for a full school day</h3><div><p>A /24 gives 254 usable addresses. With one Chromebook per student plus phones, a student network can run out by second period. A /21 gives 2,046.</p><p>On guest Wi-Fi, a short DHCP lease such as two hours helps free up addresses after an event, once devices leave and stop renewing.</p></div></article>
-    <article class="job"><h3>Two Wi-Fi names don’t mean two networks</h3><div><p>Staff and student names can both land on the same VLAN. Trace it: Wi-Fi name, then VLAN, then subnet, then firewall zone. If two groups end up on the same subnet, traffic between them may never cross the firewall, so no rule there can separate them.</p></div></article>
-    <article class="job"><h3>Access ports and trunks</h3><div><p>An access port usually carries one VLAN to one device; a desk phone can add a second for voice. A trunk carries several, tagged, to a switch or access point. It can also carry one untagged, called the native VLAN, which has to match at both ends. Ports for classroom devices should also be edge ports with BPDU guard, so a looped cable shuts one port instead of the building.</p>
+    <article class="job" id="size-the-subnets-for-a-full-school-day"><h3>Size the subnets for a full school day</h3><div><p>A /24 gives 254 usable addresses. With one Chromebook per student plus phones, a student network can run out by second period. A /21 gives 2,046.</p><p>On guest Wi-Fi, a short DHCP lease such as two hours helps free up addresses after an event, once devices leave and stop renewing.</p></div></article>
+    <article class="job" id="two-wi-fi-names-dont-mean-two-networks"><h3>Two Wi-Fi names don’t mean two networks</h3><div><p>Staff and student names can both land on the same VLAN. Trace it: Wi-Fi name, then VLAN, then subnet, then firewall zone. If two groups end up on the same subnet, traffic between them may never cross the firewall, so no rule there can separate them.</p></div></article>
+    <article class="job" id="access-ports-and-trunks"><h3>Access ports and trunks</h3><div><p>An access port usually carries one VLAN to one device; a desk phone can add a second for voice. A trunk carries several, tagged, to a switch or access point. It can also carry one untagged, called the native VLAN, which has to match at both ends. Ports for classroom devices should also be edge ports with BPDU guard, so a looped cable shuts one port instead of the building.</p>
 <pre>interface gi1/0/7
  description Room 104 teacher PC
  switchport mode access
@@ -70,10 +71,10 @@ interface gi1/0/24
  switchport mode trunk
  switchport trunk native vlan 99
  switchport trunk allowed vlan 10,20,30,40,50,60,99</pre></div></article>
-    <article class="job"><h3>Test from the bottom up</h3><div><ol><li>Link: is the light on, and is the port up?</li><li>Address: is the IP from the right subnet? 169.254 means it never got a usable DHCP reply.</li><li>Gateway: does it reply?</li><li>Outside by number: does 8.8.8.8 reply?</li><li>Names: does DNS resolve?</li><li>Application: is it only this one site or server?</li></ol><p>Each result narrows where the fault can be. It doesn’t clear everything below it: a link can pass a ping and still drop packets. Confirm the cause with one more test before you change anything.</p></div></article>
-    <article class="job"><h3>Casting across VLANs</h3><div><p>AirPlay and Chromecast find displays with multicast discovery, which doesn’t cross VLANs without help. Moving displays to their own network usually needs an mDNS reflector, plus firewall rules for the ports that product uses. Other casting systems work differently, so check the vendor’s list. Move one spare display first and test it from both staff and student Wi-Fi.</p></div></article>
-    <article class="job"><h3>Wi-Fi: more access points, less power</h3><div><p>Turning every access point to high makes them talk over each other. Suitable power reduces the overlap, but the device decides when to roam, so measure it with real clients. On 2.4 GHz use only channels 1, 6 and 11, and push capable devices to 5 or 6 GHz.</p></div></article>
-    <article class="job"><h3>What to write down before a change</h3><div><ul><li>What works now, and how you tested it</li><li>The exact change, one at a time</li><li>What to test afterward, and from which network</li><li>How to undo it, and who decides</li></ul><a href="https://github.com/jacobe-us/k12-unifi-network-reference">See the full network review on GitHub</a></div></article>
+    <article class="job" id="test-from-the-bottom-up"><h3>Test from the bottom up</h3><div><ol><li>Link: is the light on, and is the port up?</li><li>Address: is the IP from the right subnet? 169.254 means it never got a usable DHCP reply.</li><li>Gateway: does it reply?</li><li>Outside by number: does 8.8.8.8 reply?</li><li>Names: does DNS resolve?</li><li>Application: is it only this one site or server?</li></ol><p>Each result narrows where the fault can be. It doesn’t clear everything below it: a link can pass a ping and still drop packets. Confirm the cause with one more test before you change anything.</p></div></article>
+    <article class="job" id="casting-across-vlans"><h3>Casting across VLANs</h3><div><p>AirPlay and Chromecast find displays with multicast discovery, which doesn’t cross VLANs without help. Moving displays to their own network usually needs an mDNS reflector, plus firewall rules for the ports that product uses. Other casting systems work differently, so check the vendor’s list. Move one spare display first and test it from both staff and student Wi-Fi.</p></div></article>
+    <article class="job" id="wi-fi-more-access-points-less-power"><h3>Wi-Fi: more access points, less power</h3><div><p>Turning every access point to high makes them talk over each other. Suitable power reduces the overlap, but the device decides when to roam, so measure it with real clients. On 2.4 GHz use only channels 1, 6 and 11, and push capable devices to 5 or 6 GHz.</p></div></article>
+    <article class="job" id="what-to-write-down-before-a-change"><h3>What to write down before a change</h3><div><ul><li>What works now, and how you tested it</li><li>The exact change, one at a time</li><li>What to test afterward, and from which network</li><li>How to undo it, and who decides</li></ul><a href="https://github.com/jacobe-us/k12-unifi-network-reference">See the full network review on GitHub</a></div></article>
   </div>
 </section>
 </main>

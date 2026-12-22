@@ -19,39 +19,40 @@
 </style>
 </head>
 <body>
+<script src="site-data.js"></script>
 <script src="site.js"></script>
 <header class="top">
-  <h1>Incident response</h1>
-  <p>A simulated account takeover in Microsoft Entra, built as a practice lab. The person, the school and the attack are made up. Read the evidence, contain the account, and finish with a report. The commands are examples: each needs the right admin role, and some run in Exchange Online or Purview instead of Graph.</p>
+  <div><h1>Incident response</h1><p>A simulated account takeover in Microsoft Entra, built as a practice lab. The person, the school and the attack are made up. Read the evidence, contain the account, and finish with a report. The commands are examples: each needs the right admin role, and some run in Exchange Online or Purview instead of Graph.</p></div>
+  <figure><img src="img/incident-response-screen.webp" width="1760" height="1100" alt="A list of risky sign-ins with response buttons"><figcaption>AI-generated scene with a made-up screen, not a real product.</figcaption></figure>
 </header>
 <main>
 <div class="labs">
   <section>
-    <h2>Read the sign-ins</h2>
+    <h2 id="read-the-sign-ins">Read the sign-ins</h2>
     <p class="lead">Dana works in the front office. Staff are getting strange emails from her account. Mark every sign-in that looks suspicious, then check your answer.</p>
     <div class="win" id="logs"></div>
   </section>
   <section>
-    <h2>Contain the account</h2>
+    <h2 id="contain-the-account">Contain the account</h2>
     <p class="lead">Every step takes time, and phishing keeps going out until their session ends. Contain first, then collect evidence, and check that it worked before you return the account. In a real incident, several people would work in parallel.</p>
     <div class="win" id="act"></div>
   </section>
 </div>
 <section class="work notes">
-  <h2>Notes on account takeovers</h2>
+  <h2 id="notes-on-account-takeovers">Notes on account takeovers</h2>
   <div class="jobs">
-    <article class="job"><h3>Why the password reset isn’t enough</h3><div><p>Modern phishing often steals the signed-in session, not only the password. The attacker is already past multifactor authentication. While they’re in, they set up ways to return: their own authenticator app, a consented application or a mail rule.</p><p>So close the session, the password and everything they added.</p></div></article>
-    <article class="job"><h3>Block, revoke, then clean up</h3><div><p>Blocking sign-in stops new sessions. Revoking ends refresh tokens. An access token that’s already issued can keep working until it expires, usually 60 to 90 minutes. Apps that support continuous access evaluation, such as Exchange Online, can cut it off much sooner. Either way, check that the activity really stopped.</p>
+    <article class="job" id="why-the-password-reset-isnt-enough"><h3>Why the password reset isn’t enough</h3><div><p>Modern phishing often steals the signed-in session, not only the password. The attacker is already past multifactor authentication. While they’re in, they set up ways to return: their own authenticator app, a consented application or a mail rule.</p><p>So close the session, the password and everything they added.</p></div></article>
+    <article class="job" id="block-revoke-then-clean-up"><h3>Block, revoke, then clean up</h3><div><p>Blocking sign-in stops new sessions. Revoking ends refresh tokens. An access token that’s already issued can keep working until it expires, usually 60 to 90 minutes. Apps that support continuous access evaluation, such as Exchange Online, can cut it off much sooner. Either way, check that the activity really stopped.</p>
 <pre>$u = "dana@school.example"
 Update-MgUser -UserId $u -AccountEnabled:$false
 Revoke-MgUserSignInSession -UserId $u
 Get-MgUserAuthenticationMethod -UserId $u
 Get-InboxRule -Mailbox $u -IncludeHidden</pre>
 <p>If the account syncs from Active Directory, disable it and reset the password there too, or the next sync can undo your work.</p></div></article>
-    <article class="job"><h3>What a stolen session looks like</h3><div><p>Each of these is a reason to look closer, not proof:</p><ul><li>A new country or hosting provider, minutes after a normal sign-in</li><li>Multifactor shown as satisfied by a claim in the token, with no prompt</li><li>A security method added right after</li><li>A rule that moves mail to an unused folder, such as RSS Feeds</li></ul><p>A new city by itself proves little. Phone traffic often appears to come from wherever the carrier hands it off.</p></div></article>
-    <article class="job"><h3>Save the evidence before you clean</h3><div><p>Contain first, but copy the mail rules and app consents before you remove them. Then export the logs. Entra keeps sign-in logs for 7 days on the free tier and 30 days with P1 or P2. Purview audit logs have their own, longer limits. Once you delete a mail rule, its settings are gone unless you wrote them down.</p></div></article>
-    <article class="job"><h3>Find out what was exposed</h3><div><p>Check what the account could open, what was opened, and who received the phishing. If student records were involved, school leadership, the insurer and legal counsel need to know early. Whether to notify families is their decision, not IT’s.</p></div></article>
-    <article class="job"><h3>Make it harder next time</h3><div><ul><li>Phishing-resistant sign-in, such as passkeys, for staff who handle records</li><li>Conditional Access that requires a managed device</li><li>No user consent for unverified apps</li><li>External auto-forwarding turned off</li><li>An alert on new inbox rules</li></ul></div></article>
+    <article class="job" id="what-a-stolen-session-looks-like"><h3>What a stolen session looks like</h3><div><p>Each of these is a reason to look closer, not proof:</p><ul><li>A new country or hosting provider, minutes after a normal sign-in</li><li>Multifactor shown as satisfied by a claim in the token, with no prompt</li><li>A security method added right after</li><li>A rule that moves mail to an unused folder, such as RSS Feeds</li></ul><p>A new city by itself proves little. Phone traffic often appears to come from wherever the carrier hands it off.</p></div></article>
+    <article class="job" id="save-the-evidence-before-you-clean"><h3>Save the evidence before you clean</h3><div><p>Contain first, but copy the mail rules and app consents before you remove them. Then export the logs. Entra keeps sign-in logs for 7 days on the free tier and 30 days with P1 or P2. Purview audit logs have their own, longer limits. Once you delete a mail rule, its settings are gone unless you wrote them down.</p></div></article>
+    <article class="job" id="find-out-what-was-exposed"><h3>Find out what was exposed</h3><div><p>Check what the account could open, what was opened, and who received the phishing. If student records were involved, school leadership, the insurer and legal counsel need to know early. Whether to notify families is their decision, not IT’s.</p></div></article>
+    <article class="job" id="make-it-harder-next-time"><h3>Make it harder next time</h3><div><ul><li>Phishing-resistant sign-in, such as passkeys, for staff who handle records</li><li>Conditional Access that requires a managed device</li><li>No user consent for unverified apps</li><li>External auto-forwarding turned off</li><li>An alert on new inbox rules</li></ul></div></article>
   </div>
 </section>
 </main>

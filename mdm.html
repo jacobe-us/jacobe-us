@@ -24,28 +24,29 @@
 </style>
 </head>
 <body>
+<script src="site-data.js"></script>
 <script src="site.js"></script>
 <header class="top">
-  <h1>Device management</h1>
-  <p>Eight simulated iPads that you manage the way you would in Mosyle or Intune. Push apps, change the wallpaper, and find out why some devices don’t do what you asked. It’s a simplified model with no real devices behind it.</p>
+  <div><h1>Device management</h1><p>Eight simulated iPads that you manage the way you would in Mosyle or Intune. Push apps, change the wallpaper, and find out why some devices don’t do what you asked. It’s a simplified model with no real devices behind it.</p></div>
+  <figure><img src="img/mdm-screen.webp" width="1760" height="1100" alt="A device console showing a cart of iPads"><figcaption>AI-generated scene with a made-up screen, not a real product.</figcaption></figure>
 </header>
 <main>
 <div class="labs">
   <section>
-    <h2>Manage the fleet</h2>
+    <h2 id="manage-the-fleet">Manage the fleet</h2>
     <p class="lead">Pick a group, then send something to it. Two iPads are off the network and one was never supervised, so watch the results list.</p>
     <div class="win" id="mdm"></div>
   </section>
 </div>
 <section class="work notes">
-  <h2>Notes on managing school iPads</h2>
+  <h2 id="notes-on-managing-school-ipads">Notes on managing school iPads</h2>
   <div class="jobs">
-    <article class="job"><h3>Supervision decides what you can do</h3><div><p>Supervision unlocks controls meant for devices the school owns: setting the wallpaper, installing apps silently, blocking the camera, Lost Mode and locking to one app. Without it those fail, or wait for the person to tap Install. Keeping someone from removing management also depends on how the iPad was enrolled.</p><p>The clean way is Automated Device Enrollment through Apple School Manager. Supervising an iPad that’s already in use means erasing it.</p></div></article>
-    <article class="job"><h3>“Sent” doesn’t mean “done”</h3><div><p>The server doesn’t reach into the iPad. It asks Apple’s push service to wake it, and the iPad checks in and collects its commands. If it’s off, flat or not on Wi-Fi, the command waits. A locked iPad on Wi-Fi can still check in. When half a cart looks wrong, check the last check-in time before you change the profile.</p></div></article>
-    <article class="job"><h3>Scope to groups, not devices</h3><div><p>Assign apps and profiles to a group such as a grade or cart. A replaced iPad then picks up everything when it joins, and nobody has to remember what the old one had.</p></div></article>
-    <article class="job"><h3>Two things that expire</h3><div><p>The Apple push certificate lasts one year. Renew the existing one with the same Apple account. Creating a new one instead can mean enrolling every device again. If nobody can get into that account, contact Apple before you plan any wipes. The Apple School Manager and app license tokens also need a yearly renewal. Put all of them on a shared calendar.</p></div></article>
-    <article class="job"><h3>Rolling out a change</h3><div><ol><li>Test on one iPad you can hold</li><li>Then one cart, for a day</li><li>Compare installed profiles with what you assigned</li><li>Then everyone, outside class time</li></ol><a href="https://github.com/jacobe-us/k12-mosyle-ipad-baseline">See the Mosyle iPad baseline on GitHub</a></div></article>
-    <article class="job"><h3>Mosyle or Intune</h3><div><p>Both use the same Apple management commands, so the ideas carry over. Mosyle handles Apple devices only and has classroom tools. Intune also covers Windows and Android and connects to Conditional Access, which matters when staff devices need to prove they’re compliant.</p></div></article>
+    <article class="job" id="supervision-decides-what-you-can-do"><h3>Supervision decides what you can do</h3><div><p>Supervision unlocks controls meant for devices the school owns: setting the wallpaper, installing apps silently, blocking the camera, Lost Mode and locking to one app. Without it those fail, or wait for the person to tap Install. Keeping someone from removing management also depends on how the iPad was enrolled.</p><p>The clean way is Automated Device Enrollment through Apple School Manager. Supervising an iPad that’s already in use means erasing it.</p></div></article>
+    <article class="job" id="sent-doesnt-mean-done"><h3>“Sent” doesn’t mean “done”</h3><div><p>The server doesn’t reach into the iPad. It asks Apple’s push service to wake it, and the iPad checks in and collects its commands. If it’s off, flat or not on Wi-Fi, the command waits. A locked iPad on Wi-Fi can still check in. When half a cart looks wrong, check the last check-in time before you change the profile.</p></div></article>
+    <article class="job" id="scope-to-groups-not-devices"><h3>Scope to groups, not devices</h3><div><p>Assign apps and profiles to a group such as a grade or cart. A replaced iPad then picks up everything when it joins, and nobody has to remember what the old one had.</p></div></article>
+    <article class="job" id="two-things-that-expire"><h3>Two things that expire</h3><div><p>The Apple push certificate lasts one year. Renew the existing one with the same Apple account. Creating a new one instead can mean enrolling every device again. If nobody can get into that account, contact Apple before you plan any wipes. The Apple School Manager and app license tokens also need a yearly renewal. Put all of them on a shared calendar.</p></div></article>
+    <article class="job" id="rolling-out-a-change"><h3>Rolling out a change</h3><div><ol><li>Test on one iPad you can hold</li><li>Then one cart, for a day</li><li>Compare installed profiles with what you assigned</li><li>Then everyone, outside class time</li></ol><a href="https://github.com/jacobe-us/k12-mosyle-ipad-baseline">See the Mosyle iPad baseline on GitHub</a></div></article>
+    <article class="job" id="mosyle-or-intune"><h3>Mosyle or Intune</h3><div><p>Both use the same Apple management commands, so the ideas carry over. Mosyle handles Apple devices only and has classroom tools. Intune also covers Windows and Android and connects to Conditional Access, which matters when staff devices need to prove they’re compliant.</p></div></article>
   </div>
 </section>
 </main>

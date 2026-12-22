@@ -22,34 +22,35 @@
 </style>
 </head>
 <body>
+<script src="site-data.js"></script>
 <script src="site.js"></script>
 <header class="top">
-  <h1>Servers and cloud</h1>
-  <p>Run a small school’s virtual machines on two hosts, then look after one in the cloud. Everything is simulated, so go ahead and pull the plug on a host.</p>
+  <div><h1>Servers and cloud</h1><p>Run a small school’s virtual machines on two hosts, then look after one in the cloud. Everything is simulated, so go ahead and pull the plug on a host.</p></div>
+  <figure><img src="img/servers-screen.webp" width="1760" height="1100" alt="A virtual machine console with performance graphs"><figcaption>AI-generated scene with a made-up screen, not a real product.</figcaption></figure>
 </header>
 <main>
 <div class="labs">
   <section>
-    <h2>Test capacity after a host failure</h2>
+    <h2 id="test-capacity-after-a-host-failure">Test capacity after a host failure</h2>
     <p class="lead">Each host has 64 GB of memory and keeps 4 GB for itself. This is a failover cluster on shared storage, so machines can restart on the other host. Fail host A and see what doesn’t fit, then work out what to change. The model checks memory only.</p>
     <div class="win" id="hosts"></div>
   </section>
   <section>
-    <h2>Secure a cloud server</h2>
+    <h2 id="secure-a-cloud-server">Secure a cloud server</h2>
     <p class="lead">This one starts out exposed and running all night. Fix both without locking yourself out.</p>
     <div class="win" id="cloud"></div>
   </section>
 </div>
 <section class="work notes">
-  <h2>Notes on servers and cloud</h2>
+  <h2 id="notes-on-servers-and-cloud">Notes on servers and cloud</h2>
   <div class="jobs">
-    <article class="job"><h3>Can one host carry the load?</h3><div><p>Two hosts protect you only if either one can run everything that matters. Add up the memory of the machines you can’t live without, and keep that below what one host can give after its own reserve. Then check processor load, storage, licensing and cluster quorum too. Restarting on another host only works if it can reach the same disks, through shared storage or replication.</p><p>Agree the restart order with the school ahead of time. Start with whatever other services depend on, which is usually sign-in and DNS.</p></div></article>
-    <article class="job"><h3>A checkpoint is not a backup</h3><div><p>A checkpoint depends on the machine’s own disk files, so it’s no help if those are lost. Take one before a risky change, then remove it within a day or two. Left alone, it keeps growing and can slow the disk.</p><p>For a real backup keep three copies, on two kinds of storage, with one offsite and one that can’t be altered. Test a restore on a schedule.</p></div></article>
-    <article class="job"><h3>Be careful with domain controllers</h3><div><p>Run at least two, on different hosts. Current Windows Server versions can detect a rollback on supported hypervisors, but reverting a domain controller is still the wrong way to undo a change. Use the AD Recycle Bin or a proper restore.</p></div></article>
-    <article class="job"><h3>Stopped isn’t always free</h3><div><p>If you shut an Azure machine down from inside Windows, it’s “Stopped” and still billed for compute. Stop it from the portal, or with <code>az vm deallocate</code>, and it becomes “Stopped (deallocated)”. The similar <code>az vm stop</code> does not deallocate it. You then pay for the disk and any other resources, but not the compute.</p><pre>az vm deallocate --resource-group rg-lab --name vm-app01
+    <article class="job" id="can-one-host-carry-the-load"><h3>Can one host carry the load?</h3><div><p>Two hosts protect you only if either one can run everything that matters. Add up the memory of the machines you can’t live without, and keep that below what one host can give after its own reserve. Then check processor load, storage, licensing and cluster quorum too. Restarting on another host only works if it can reach the same disks, through shared storage or replication.</p><p>Agree the restart order with the school ahead of time. Start with whatever other services depend on, which is usually sign-in and DNS.</p></div></article>
+    <article class="job" id="a-checkpoint-is-not-a-backup"><h3>A checkpoint is not a backup</h3><div><p>A checkpoint depends on the machine’s own disk files, so it’s no help if those are lost. Take one before a risky change, then remove it within a day or two. Left alone, it keeps growing and can slow the disk.</p><p>For a real backup keep three copies, on two kinds of storage, with one offsite and one that can’t be altered. Test a restore on a schedule.</p></div></article>
+    <article class="job" id="be-careful-with-domain-controllers"><h3>Be careful with domain controllers</h3><div><p>Run at least two, on different hosts. Current Windows Server versions can detect a rollback on supported hypervisors, but reverting a domain controller is still the wrong way to undo a change. Use the AD Recycle Bin or a proper restore.</p></div></article>
+    <article class="job" id="stopped-isnt-always-free"><h3>Stopped isn’t always free</h3><div><p>If you shut an Azure machine down from inside Windows, it’s “Stopped” and still billed for compute. Stop it from the portal, or with <code>az vm deallocate</code>, and it becomes “Stopped (deallocated)”. The similar <code>az vm stop</code> does not deallocate it. You then pay for the disk and any other resources, but not the compute.</p><pre>az vm deallocate --resource-group rg-lab --name vm-app01
 az vm auto-shutdown --resource-group rg-lab --name vm-app01 --time 0000   # daily, in UTC</pre></div></article>
-    <article class="job"><h3>Never leave remote desktop open to the internet</h3><div><p>An open port 3389 gets password guesses within minutes. Use Azure Bastion, a VPN or just-in-time access, so there’s no public door to guess at.</p></div></article>
-    <article class="job"><h3>What belongs where</h3><div><p>Printing, DHCP and anything that must work when the internet is down usually stay in the building. Public websites, backups and test servers suit the cloud. For file shares, look at Google Drive or SharePoint before moving a file server as it is.</p></div></article>
+    <article class="job" id="never-leave-remote-desktop-open-to-the-internet"><h3>Never leave remote desktop open to the internet</h3><div><p>An open port 3389 gets password guesses within minutes. Use Azure Bastion, a VPN or just-in-time access, so there’s no public door to guess at.</p></div></article>
+    <article class="job" id="what-belongs-where"><h3>What belongs where</h3><div><p>Printing, DHCP and anything that must work when the internet is down usually stay in the building. Public websites, backups and test servers suit the cloud. For file shares, look at Google Drive or SharePoint before moving a file server as it is.</p></div></article>
   </div>
 </section>
 </main>

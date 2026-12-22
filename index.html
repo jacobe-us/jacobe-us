@@ -4,22 +4,63 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jacob Engel | Systems and networks</title>
-<meta name="description" content="Jacob Engel looks after networks, accounts and devices for Minnesota charter schools, and publishes the tools and baselines behind the work.">
+<meta name="description" content="Jacob Engel works in systems and network administration for Minnesota charter schools. Projects, tools and seven interactive labs.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..150,400..900&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="site.css">
 <style>
-  .hero { padding: clamp(.75rem, 2vh, 1.5rem) var(--pad) clamp(2.5rem, 6vh, 4rem); }
-  h1 { font-size: clamp(2.6rem, 6.4vw, 6rem); font-weight: 850; font-stretch: 125%; line-height: .95; letter-spacing: -.03em; }
-  .role { margin-top: .9rem; font-weight: 600; font-size: clamp(1.125rem, 1.6vw, 1.4rem); line-height: 1.35; }
-  .go-to { display: flex; flex-wrap: wrap; gap: .4rem 1.75rem; margin-top: 1rem; }
-  .go-to a { font-weight: 600; text-underline-offset: 5px; padding: .2rem 0; }
-  .sim { margin-top: clamp(2rem, 5vh, 3rem); }
-  .sim > p { margin-bottom: 1rem; max-width: 75ch; }
-  .kind { font-weight: 600; margin-bottom: .3rem; }
+  /* Opening */
+  .hero { position: relative; display: grid; grid-template-columns: minmax(0, 45fr) minmax(0, 55fr); min-height: min(calc(100svh - 8rem), 60rem); padding-left: var(--pad); overflow: hidden; background: radial-gradient(70% 90% at 78% 45%, #4a5cff, var(--blue) 70%); }
+  .hero-text { align-self: center; padding: 2.5rem 0 3.5rem; position: relative; z-index: 1; pointer-events: none; }
+  .hero-text a { pointer-events: auto; }
+  h1 { font-size: clamp(3.6rem, 10vw, 11.5rem); font-weight: 900; font-stretch: 130%; line-height: .82; letter-spacing: -.05em; margin-left: -.04em; }
+  .role { margin-top: 1.75rem; font-weight: 600; font-size: clamp(1.15rem, 1.5vw, 1.4rem); line-height: 1.35; }
+  .intro { margin-top: .5rem; font-size: clamp(1.125rem, 1.4vw, 1.3rem); line-height: 1.5; max-width: 44ch; }
+  .now { margin-top: 1.75rem; min-height: 6.2rem; max-width: 34rem; }
+  .now b { display: block; font: 800 1.5rem/1.15 "Anybody", system-ui, sans-serif; font-stretch: 115%; }
+  .now a { font-weight: 600; text-underline-offset: 5px; }
+  .stage { position: relative; min-height: 34rem; }
+  .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .4s; }
+  .stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .stage.ready canvas { opacity: 1; } .stage.ready img { visibility: hidden; }
+
+  /* Featured project */
+  .feature { background: var(--ink); padding: clamp(4rem, 9vw, 8rem) var(--pad); }
+  .big { font-size: clamp(2.4rem, 7vw, 7.5rem); font-weight: 900; font-stretch: 125%; line-height: .9; letter-spacing: -.045em; max-width: 13ch; }
+  .feature-in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(2rem, 5vw, 5.5rem); margin-top: clamp(2.5rem, 5vw, 4.5rem); align-items: start; }
+  .feature p + p { margin-top: 1rem; }
+  .feature h3 { font: 600 1.2rem/1.3 "Instrument Sans", system-ui, sans-serif; margin: 2rem 0 .5rem; }
+  .feature ul { padding-left: 1.2rem; } .feature li + li { margin-top: .5rem; }
+  .cta { display: inline-block; margin-top: 2rem; background: #fff; color: var(--ink); font-weight: 600; text-decoration: none; padding: .85rem 1.5rem; border-radius: 8px; }
+  .cta:hover { background: #cfd6ff; }
+  .run { background: #18216b; border-radius: 16px; padding: clamp(1.1rem, 2.4vw, 2rem); font-size: 1.05rem; line-height: 1.45; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .acct { background: #0d1452; border-radius: 12px; padding: 1.1rem 1.2rem; border: 2px solid #3a469f; transition: background .4s, border-color .4s; }
+  .acct b { display: block; font-size: 1.35rem; margin-top: .3rem; }
+  .acct.wait { border-color: #ffb52e; } .acct.live { background: #0b6b40; border-color: #3df095; }
+  .run ol { list-style: none; padding: 0; margin: 1.25rem 0; }
+  .run li { display: flex; justify-content: space-between; gap: 1rem; padding: .55rem 0; border-top: 1px solid #3a469f; margin: 0; color: #b9c2ff; }
+  .run li.done { color: #fff; } .run li.done span { color: #3df095; } .run li.stop, .run li.stop span { color: #ffc2cb; }
+  .run button { background: #fff; color: var(--ink); border: 0; border-radius: 8px; padding: .65rem 1.1rem; font-weight: 600; }
+  .run button + button { background: #3a469f; color: #fff; } .run button:disabled { opacity: .5; cursor: not-allowed; }
+  .run .say { min-height: 4.4em; margin-top: 1rem; }
+
+  /* Other projects */
+  .others { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2.5rem, 5vw, 4.5rem) clamp(2rem, 6vw, 6rem); margin-top: clamp(2.5rem, 5vw, 4rem); }
+  .others h3 { font-size: clamp(1.6rem, 3vw, 2.7rem); font-weight: 800; font-stretch: 115%; line-height: 1.02; letter-spacing: -.025em; }
+  .others h3 a { text-decoration-thickness: 3px; text-underline-offset: 6px; } .others h3 a:hover { color: var(--blue); }
+  .others .kind { display: inline-block; margin-top: .9rem; } .others .with { margin-top: .7rem; color: #4a5287; }
+  .others p { max-width: 56ch; }
+  .kind { background: #d9deff; border-radius: 6px; padding: .15rem .6rem; font-size: 1rem; }
+
+  .sim { padding: clamp(4rem, 8vw, 7rem) var(--pad); }
+  .sim h2, .past h2 { font-size: clamp(1.8rem, 3.8vw, 3.25rem); font-weight: 800; font-stretch: 115%; line-height: 1.02; letter-spacing: -.02em; }
+  .sim .lead { margin-bottom: 2rem; }
+  .past { background: var(--ink); padding: clamp(4rem, 8vw, 6.5rem) var(--pad); display: grid; grid-template-columns: 1fr 1fr; gap: 3rem clamp(2rem, 6vw, 6rem); }
+  .past h2 { margin-bottom: 1.25rem; } .past p + p { margin-top: .6rem; }
+.kind { font-weight: 600; margin-bottom: .3rem; }
   .job .kind { display: inline-block; background: #d9deff; border-radius: 6px; padding: .15rem .6rem; font-size: 1rem; }
-  .intro { margin-top: .5rem; font-size: clamp(1.125rem, 1.5vw, 1.3rem); line-height: 1.45; max-width: 58ch; text-wrap: balance; }
 
   /* Switch */
   .switch {
@@ -51,7 +92,7 @@
 
   /* Port settings */
   .panel { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.5fr) minmax(0, 1.25fr); gap: 1.5rem clamp(1.5rem, 3vw, 3.5rem); margin-top: 1.75rem; align-items: start; }
-  .hero .panel h2 { font: 600 1.35rem/1.3 "Instrument Sans", system-ui, sans-serif; letter-spacing: 0; }
+  .panel h3 { font: 600 1.35rem/1.3 "Instrument Sans", system-ui, sans-serif; letter-spacing: 0; }
   .effect { min-height: 3em; line-height: 1.45; font-size: 1.05rem; margin-top: .25rem; }
   .power { display: flex; align-items: center; gap: .7rem; background: none; border: 0; padding: .3rem 0; font-weight: 600; }
   .track { width: 50px; height: 28px; border-radius: 14px; background: #0d1452; padding: 4px; transition: background .2s; }
@@ -64,14 +105,9 @@
   .vlan:hover:not(:disabled):not([aria-pressed=true]) { background: var(--ink); }
   .vlan[aria-pressed=true] { background: #fff; color: var(--ink); font-weight: 600; }
   .vlan:disabled { opacity: .5; cursor: not-allowed; }
-  .hero .cli { background: var(--ink); border-radius: 8px; padding: .85rem 1rem; font: .85rem/1.65 var(--mono); min-height: 5.9em; white-space: pre-wrap; overflow-wrap: break-word; }
+  .panel .cli { background: var(--ink); border-radius: 8px; padding: .85rem 1rem; font: .85rem/1.65 var(--mono); min-height: 5.9em; white-space: pre-wrap; overflow-wrap: break-word; }
   .reset { background: none; border: 0; padding: .4rem 0; margin-top: .3rem; font-size: 1rem; text-decoration: underline; text-underline-offset: 3px; }
 
-  .certs { background: var(--ink); padding: clamp(4rem, 8vw, 6.5rem) var(--pad); }
-  .lablist { margin-top: 2rem; }
-  .lablist a { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 0 3rem; padding: .9rem 0; border-top: 2px solid var(--ink); text-decoration: none; }
-  .lablist b { font-size: 1.25rem; text-decoration: underline; text-underline-offset: 4px; }
-  .lablist a:hover { background: #dfe3ff; }
   .next { margin-top: 1.5rem; }
   .certs ul { list-style: none; padding: 0; margin-top: 2rem; display: flex; flex-wrap: wrap; gap: .5rem 2.5rem; font-size: clamp(1.2rem, 2vw, 1.6rem); }
 
@@ -80,34 +116,76 @@
     .panel > :last-child { grid-column: 1 / -1; }
   }
   @media (max-width: 700px) {
-    .hero { justify-content: flex-start; }
+    
     .switch { flex-direction: column; align-items: stretch; }
     .port text { font-size: 12.5px; }
     .label { display: flex; justify-content: space-between; }
-    .ports, .panel, .lablist a { grid-template-columns: 1fr; }
+    .ports, .panel { grid-template-columns: 1fr; }
+  }
+  .panel #cliName { background: none; padding: 0; }
+  .certs ul { margin-top: 0; }
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: minmax(0, 1fr); padding-right: var(--pad); }
+    .hero-text { padding: 1.5rem 0 0; } h1 { font-size: clamp(3.4rem, 20vw, 8rem); }
+    .stage { min-height: 0; height: 125vw; max-height: 44rem; margin: 0 calc(-1 * var(--pad)); } .now { min-height: 7.5rem; }
+    .feature-in, .others, .past { grid-template-columns: minmax(0, 1fr); }
   }
 </style>
 </head>
 <body>
+<script src="site-data.js"></script>
 <script src="site.js"></script>
 
 <header class="hero">
-  <div>
-    <h1>Jacob Engel</h1>
+  <div class="hero-text">
+    <h1>Jacob<br>Engel</h1>
     <p class="role">IT field technician, systems and network administration</p>
     <p class="intro">I work for a managed IT provider that supports Minnesota charter schools. My work covers Active Directory, Google Workspace, networks and devices, and I use PowerShell to automate administrative tasks that repeat across schools.</p>
-    <p class="go-to"><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#labs">Labs</a><a href="https://www.linkedin.com/in/jacob-engel-system-administration/">LinkedIn</a></p>
+    <div class="now" id="now"></div>
   </div>
+  <div class="stage"><img src="img/rack.webp" alt="An equipment rack holding a switch, servers, a laptop and a row of iPads"><canvas id="rack" aria-hidden="true"></canvas></div>
+</header>
 
-  <section class="sim" aria-label="Interactive network switch">
-    <p><b>Try the switch.</b> Select a port to shut it down or change its VLANs. In this model, VLANs can’t talk to each other, each has its own DHCP range, and the servers and internet sit past the uplink on port 24.</p>
+<main>
+<section class="feature" id="projects">
+  <h2 class="big" id="provisioning">200 accounts, two systems, by hand</h2>
+  <div class="feature-in">
+    <div>
+      <p>Each account took 5 to 7 minutes across Active Directory and Google Workspace, plus group memberships and licenses. That’s around 20 hours of repeated clicking, with a chance to miss a step every time.</p>
+      <p>I built a PowerShell workflow to do it. It has created its first 10 real accounts at one school, with no failed runs so far.</p>
+      <h3>What I decided, and why</h3>
+      <ul>
+        <li><b>Nothing goes live early.</b> New accounts stay disabled in Active Directory and suspended in Google until both check out.</li>
+        <li><b>Write down every step.</b> A recovery journal means a stopped run can resume instead of starting over.</li>
+        <li><b>Preview first.</b> A test mode shows the plan before anything changes.</li>
+      </ul>
+      <a class="cta" href="https://github.com/jacobe-us/hybrid-school-user-provisioning-template">See the script on GitHub</a>
+    </div>
+    <div class="run" id="run"></div>
+  </div>
+</section>
+
+<section class="work">
+  <h2>More projects</h2>
+  <p class="lead">These grew out of my work supporting K-12 schools. The public versions use sample configurations and leave out client information.</p>
+  <div class="others">
+    <article id="windows-security-baseline"><h3><a href="https://github.com/jacobe-us/k12-gpo-baseline">Windows security baseline</a></h3><p class="kind">Adapted from school work</p><p>A set of 16 documented Group Policy Objects covering disk encryption, local admin passwords, Defender, security auditing and limits on privileged accounts. Each page gives the recommended OU, the settings and the steps to verify them.</p><p class="with">Group Policy, Windows LAPS, BitLocker, Defender</p></article>
+    <article id="network-assessment"><h3><a href="https://github.com/jacobe-us/k12-unifi-network-reference">K-12 network assessment</a></h3><p class="kind">Sample assessment of a fictional school</p><p>Follows Wi-Fi networks to their VLANs, subnets and firewall zones. Maps each gap to CIS Controls v8.1, NIST CSF 2.0 and K12 SIX, and ends with a prioritized remediation plan.</p><p class="with">UniFi, VLANs, firewall zones, CIS Controls</p></article>
+    <article id="printer-deployment"><h3><a href="https://github.com/jacobe-us/gpo-printer-deploy-template">Printer deployment</a></h3><p class="kind">Adapted from school work</p><p>Installs a network printer when the computer starts, then sets it as the default when a person signs in. The sign-in script waits for the printer to exist first.</p><p class="with">PowerShell, Group Policy</p></article>
+    <article id="shared-ipad-baseline"><h3><a href="https://github.com/jacobe-us/k12-mosyle-ipad-baseline">Shared iPad baseline</a></h3><p class="kind">Adapted from school work</p><p>Settings for shared iPads, with a sample assessment for finding out why only part of a cart received its restrictions.</p><p class="with">Mosyle, iPadOS</p></article>
+  </div>
+</section>
+
+<section class="sim" id="switch-lab" aria-label="Interactive network switch">
+    <h2>Break a switch</h2>
+    <p class="lead">Select a port to shut it down or change its VLANs. In this model, VLANs can’t talk to each other, each has its own DHCP range, and the servers and internet sit past the uplink on port 24.</p>
     <div class="switch" id="switch">
       <div class="label"><b>school-sw-01</b><span><span class="status"></span><span id="up"></span></span></div>
       <div class="ports" id="ports"></div>
     </div>
     <div class="panel">
       <div>
-        <h2 id="name"></h2>
+        <h3 id="name"></h3>
         <p class="effect" id="effect"></p><p class="sr" id="say" role="status"></p>
       </div>
       <div>
@@ -122,44 +200,53 @@
       </div>
     </div>
   </section>
-</header>
 
-<main>
-  <section class="work" id="projects">
-    <h2>Projects</h2>
-    <p class="lead">These grew out of my work supporting K-12 schools. The public versions use sample configurations and leave out client information.</p>
-    <div class="jobs">
-      <article class="job"><h3>Active Directory and Google Workspace provisioning</h3><div><p class="kind">Adapted from school work</p><p>A PowerShell workflow that creates staff and student accounts in both systems. New accounts stay disabled in Active Directory and suspended in Google until both are verified. A recovery journal records each finished step, so an administrator can resume an interrupted run.</p><p>Built with PowerShell, Active Directory, Google Workspace, GAM.</p><a href="https://github.com/jacobe-us/hybrid-school-user-provisioning-template">See the provisioning script</a></div></article>
-      <article class="job"><h3>Windows security baseline</h3><div><p class="kind">Adapted from school work</p><p>A set of 16 documented Group Policy Objects covering disk encryption, local admin passwords, Defender, security auditing and limits on privileged accounts. Each page gives the recommended OU, the settings and the steps to verify them.</p><p>Built with Group Policy, Windows LAPS, BitLocker, Defender.</p><a href="https://github.com/jacobe-us/k12-gpo-baseline">See the Group Policy baseline</a></div></article>
-      <article class="job"><h3>K-12 network assessment</h3><div><p class="kind">Sample assessment of a fictional school</p><p>Follows Wi-Fi networks to their VLANs, subnets and firewall zones. Maps each gap to CIS Controls v8.1, NIST CSF 2.0 and K12 SIX, and ends with a prioritized remediation plan.</p><p>Built with UniFi, VLANs, firewall zones, CIS Controls, NIST CSF 2.0.</p><a href="https://github.com/jacobe-us/k12-unifi-network-reference">See the network assessment</a></div></article>
-      <article class="job"><h3>Printer deployment</h3><div><p class="kind">Adapted from school work</p><p>Installs a network printer when the computer starts, then sets it as the default when a person signs in. The sign-in script waits for the printer to exist first, and a two-user pilot checks it on a shared PC.</p><p>Built with PowerShell, Group Policy.</p><a href="https://github.com/jacobe-us/gpo-printer-deploy-template">See the printer deployment</a></div></article>
-      <article class="job"><h3>Shared iPad baseline</h3><div><p class="kind">Adapted from school work</p><p>Settings for shared iPads, with a sample assessment for finding out why only part of a cart received its restrictions.</p><p>Built with Mosyle, iPadOS.</p><a href="https://github.com/jacobe-us/k12-mosyle-ipad-baseline">See the iPad baseline</a></div></article>
-    </div>
-    <h2 id="experience" style="margin-top:clamp(3rem,6vw,5rem)">Experience</h2>
-    <div class="jobs">
-      <article class="job"><h3>IT field technician</h3><div><p><b>Managed IT provider, Minnesota. December 2024 to present.</b></p><p>Systems and network administration for K-12 charter schools, along with help desk tickets and on-site support.</p></div></article>
-    </div>
-    <h2 id="labs" style="margin-top:clamp(3rem,6vw,5rem)">Labs</h2>
-    <p class="lead">Browser simulations with fictional data and no connection to any real system. Each one simplifies the real product and says where.</p>
-    <div class="lablist">
-      <a href="networking.html"><b>Networking</b><span>Order firewall rules, plan Wi-Fi channels and close a ticket.</span></a>
-      <a href="active-directory.html"><b>Active Directory</b><span>Move users, link Group Policy and see which settings win.</span></a>
-      <a href="google-admin.html"><b>Google Admin</b><span>Change a student’s unit and watch their Chromebook change.</span></a>
-      <a href="incident-response.html"><b>Incident response</b><span>Contain a simulated Microsoft Entra account takeover.</span></a>
-      <a href="mdm.html"><b>Device management</b><span>Push apps and wallpaper to a cart of iPads.</span></a>
-      <a href="servers.html"><b>Servers and cloud</b><span>Test failover capacity, then secure a cloud server.</span></a>
-      <a href="web-filtering.html"><b>Web filtering</b><span>Set the rules and test them as a student.</span></a>
-    </div>
-  </section>
-  <section class="certs">
-    <h2>Certifications</h2>
-    <ul><li>CompTIA A+</li><li>CompTIA Network+</li><li>CompTIA Security+</li><li>AWS Certified Cloud Practitioner</li></ul>
-    <p class="next">Currently preparing for AZ-104, Microsoft Azure Administrator.</p>
-  </section>
+<section class="past certs">
+  <div id="experience"><h2>Experience</h2><p><b>IT field technician, managed IT provider, Minnesota. December 2024 to present.</b></p><p>Systems and network administration for K-12 charter schools, along with help desk tickets and on-site support.</p></div>
+  <div id="certifications"><h2>Certifications</h2><ul><li>CompTIA A+</li><li>CompTIA Network+</li><li>CompTIA Security+</li><li>AWS Certified Cloud Practitioner</li></ul><p class="next">Currently preparing for AZ-104, Microsoft Azure Administrator.</p></div>
+</section>
 </main>
 
 <footer><span>Jacob Engel, Minnesota</span><a href="https://www.linkedin.com/in/jacob-engel-system-administration/">LinkedIn</a><a href="https://github.com/jacobe-us">github.com/jacobe-us</a></footer>
 
+<script>
+// The text beside the rack follows whichever lab is active
+(() => {
+  const now = document.getElementById('now');
+  const show = k => { now.innerHTML = k ? `<b>${LABS[k][0]}</b><p>${LABS[k][1]}</p><a href="${k}.html">Open the lab</a>` : '<b>Seven labs, one rack</b><p>Point at a piece of equipment to see what it does, then click to open its lab.</p>'; };
+  addEventListener('rack', e => { if (e.detail || matchMedia('(hover: hover)').matches) show(e.detail); });
+  show(null);
+})();
+
+// A small model of a provisioning run
+(() => {
+  const STEPS = ['Check the username and groups', 'Create the Active Directory account', 'Create the Google account', 'Verify both accounts', 'Turn both on'];
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let done = 0, stopped = false, busy = false, resumed = false, timer, paint;
+  const state = n => done >= 5 ? ['live', 'Active'] : done >= n ? ['wait', n === 2 ? 'Created, disabled' : 'Created, suspended'] : ['', 'Not created'];
+  const words = () => done >= 5 ? (resumed ? 'Done. It picked up at the Google account and didn’t create the first one twice.' : 'Done. Both accounts were checked before either one was turned on.')
+    : stopped ? 'The run stopped with Active Directory done and Google not. Nobody can sign in yet, and the journal shows where to pick up.'
+    : busy ? 'Working…' : 'Run it once cleanly, then again with a failure partway through.';
+  function go(failAt) {
+    busy = true; stopped = false;
+    const next = () => {
+      if (done === failAt) { stopped = true; busy = false; }
+      else if (++done >= 5) busy = false;
+      else timer = setTimeout(next, calm ? 0 : 750);
+      paint();
+    };
+    timer = setTimeout(next, calm ? 0 : 400);
+  }
+  paint = lab('run', () => `<div class="pair">${[['Active Directory', 2], ['Google Workspace', 3]].map(([t, n]) => `<div class="acct ${state(n)[0]}">${t}<b>${state(n)[1]}</b></div>`).join('')}</div>
+    <ol>${STEPS.map((t, i) => `<li class="${i < done ? 'done' : stopped && i === done ? 'stop' : ''}">${t}<span>${i < done ? 'Recorded' : stopped && i === done ? 'Failed' : ''}</span></li>`).join('')}</ol>
+    <div class="row">${stopped ? '<button data-a="resume">Resume the run</button>' : `<button data-a="run" ${busy ? 'disabled' : ''}>Run it</button><button data-a="fail" ${busy ? 'disabled' : ''}>Run it and fail partway</button>`}</div>
+    <p class="say" role="status">${words()}</p>`, {
+    run: () => { done = 0; resumed = false; go(-1); },
+    fail: () => { done = 0; resumed = false; go(2); },
+    resume: () => { resumed = true; go(-1); }
+  });
+})();
+</script>
 <script>
 (() => {
   const VLANS = { 10: ['Staff', '#4b9dff'], 20: ['Students', '#35d07f'], 30: ['Guest', '#ffb02e'], 40: ['Cameras', '#ff6a8d'] };
@@ -291,5 +378,6 @@
   render();
 })();
 </script>
+<script defer src="rack.js"></script>
 </body>
 </html>
