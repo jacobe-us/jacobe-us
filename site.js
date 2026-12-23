@@ -12,7 +12,7 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
       <div id="results" role="listbox" aria-label="Search results" hidden></div>
     </form>
-    <nav aria-label="Main"><a href="${home}#projects">Projects</a><a href="${home}#experience">Experience</a><a href="https://github.com/jacobe-us">GitHub</a></nav>
+    <nav aria-label="Main"><a href="${home}#projects">Projects</a><a href="${home}#experience">Experience</a><a href="Jacob-Engel-Resume.pdf">Résumé</a><a href="https://github.com/jacobe-us">GitHub</a></nav>
     <button class="labs-button" aria-expanded="false" aria-controls="labs-bar">Menu</button>
   </div>
   <nav class="labs-bar" id="labs-bar" aria-label="Labs"><ul>${Object.entries(LABS).map(([k, [title, text, tries, notes]]) => `
@@ -22,7 +22,7 @@
         <div><p class="mega-title">${title}</p><p>${text}</p><a class="mega-go" href="${k}.html">Open the lab</a></div>
         <div><p class="mega-head">Try it</p>${list(tries)}</div>
         <div><p class="mega-head">Read the notes</p>${list(notes)}</div>
-      </div></div></li>`).join('')}<li class="small-only"><a class="tab" href="${home}#projects">Projects</a></li><li class="small-only"><a class="tab" href="${home}#experience">Experience</a></li><li class="small-only"><a class="tab" href="https://github.com/jacobe-us">GitHub</a></li></ul></nav>
+      </div></div></li>`).join('')}<li class="small-only"><a class="tab" href="${home}#projects">Projects</a></li><li class="small-only"><a class="tab" href="${home}#experience">Experience</a></li><li class="small-only"><a class="tab" href="Jacob-Engel-Resume.pdf">Résumé</a></li><li class="small-only"><a class="tab" href="https://github.com/jacobe-us">GitHub</a></li></ul></nav>
   <div class="scrim" aria-hidden="true"></div>`);
   document.addEventListener('DOMContentLoaded', () => { document.querySelector('main').id = 'main'; });
 
@@ -55,7 +55,7 @@
   const input = document.getElementById('search'), box = document.getElementById('results');
   const safe = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
   let hits = [], at = -1;
-  const ALSO = { gpo: 'group policy', gpos: 'group policy', mfa: 'authenticator', '2fa': 'authenticator', ad: 'active directory', entra: 'microsoft entra', azure: 'cloud', vm: 'virtual machine', vms: 'virtual machine', wifi: 'wi-fi', chromebooks: 'chromebook', ou: 'organizational unit', cert: 'certif', certs: 'certif', resume: 'experience', job: 'experience' };
+  const ALSO = { gpo: 'group policy', gpos: 'group policy', mfa: 'authenticator', '2fa': 'authenticator', ad: 'active directory', entra: 'microsoft entra', azure: 'cloud', vm: 'virtual machine', vms: 'virtual machine', wifi: 'wi-fi', chromebooks: 'chromebook', ou: 'organizational unit', cert: 'certif', certs: 'certif', job: 'experience' };
   function find() {
     const typed = input.value.toLowerCase().trim(), ways = [typed, ALSO[typed]].filter(Boolean);
     const score = r => Math.max(...ways.map(q => {

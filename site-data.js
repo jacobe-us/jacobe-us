@@ -273,6 +273,8 @@ const LABS = {
 
 // Search: [title, text to search, link, kind]
 const SEARCH = [
+ ["Résumé", "resume cv download pdf experience", "Jacob-Engel-Resume.pdf", "Work"],
+ ["Email Jacob", "contact hire message jacobengel320@gmail.com", "mailto:jacobengel320@gmail.com", "Work"],
  ["Account provisioning case study", "Active Directory and Google Workspace PowerShell GAM script. 90 seconds instead of 5 to 7 minutes. Recovery journal, results, limits. 200 manual accounts, 10 people so far.", "provisioning.html", "Project"],
  ["Windows security baseline", "A set of 16 documented Group Policy Objects covering disk encryption, local admin passwords, Defender, security auditing and limits on privileged accounts. Each page gives the recommended OU, the settings and the steps to verify them. Group Policy, Windows LAPS, BitLocker, Defender", "index.html#windows-security-baseline", "Project"],
  ["K-12 network assessment", "Follows Wi-Fi networks to their VLANs, subnets and firewall zones. Maps each gap to CIS Controls v8.1, NIST CSF 2.0 and K12 SIX, and ends with a prioritized remediation plan. UniFi, VLANs, firewall zones, CIS Controls", "index.html#network-assessment", "Project"],
