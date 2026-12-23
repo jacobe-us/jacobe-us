@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Print monitoring case study | Jacob Engel</title>
+<meta name="description" content="How one daily email reports toner levels and page counts for five school copiers, using Zabbix, SNMP and Python.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..150,400..900&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<style>
+  .case { padding: clamp(2rem, 6vh, 4.5rem) var(--pad) clamp(3rem, 7vw, 6rem); }
+  .case h1 { font-size: clamp(2.3rem, 7vw, 7rem); font-weight: 900; font-stretch: 125%; line-height: .92; letter-spacing: -.045em; max-width: 14ch; }
+  .case > p { margin-top: 1.5rem; max-width: 58ch; font-size: clamp(1.125rem, 1.5vw, 1.3rem); line-height: 1.5; }
+  .case h1 { max-width: 13ch; }
+  .facts { background: var(--ink); padding: clamp(2.5rem, 5vw, 4rem) var(--pad); display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem clamp(1.5rem, 4vw, 4rem); }
+  .facts b { display: block; font: 900 clamp(2.6rem, 6vw, 5.5rem)/1 "Anybody", system-ui, sans-serif; font-stretch: 120%; letter-spacing: -.04em; }
+  .job b { font-weight: 600; } .job li + li { margin-top: .6rem; }
+  .mail { margin-top: clamp(2rem, 5vw, 3.5rem); background: #fff; color: var(--ink); border-radius: 10px; padding: clamp(1.1rem, 2.5vw, 2rem); max-width: 68rem; }
+  .mail h2 { font: 800 clamp(1.35rem, 2.4vw, 2rem)/1.1 "Anybody", system-ui, sans-serif; font-stretch: 112%; }
+  .mail .sum { margin: .5rem 0 1.25rem; min-height: 1.5em; }
+  .scroll { overflow-x: auto; }
+  .mail table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .mail th { text-align: right; font-weight: 600; padding: .5rem .7rem; border-bottom: 2px solid var(--ink); white-space: nowrap; }
+  .mail td { text-align: right; padding: .6rem .7rem; border-bottom: 1px solid #d5daf5; white-space: nowrap; }
+  .mail th:first-child, .mail td:first-child { text-align: left; font-weight: 600; padding-left: 0; }
+  .mail .low { background: #ffe08a; } .mail .crit { background: #c81e3a; color: #fff; font-weight: 600; }
+  .mail .acts { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; margin-top: 1.25rem; align-items: center; }
+  .mail button { font: inherit; font-weight: 600; background: var(--blue); color: #fff; border: 0; border-radius: 6px; padding: .7rem 1.1rem; cursor: pointer; }
+  .mail button.plain { background: none; color: var(--blue); padding: .7rem 0; text-decoration: underline; text-underline-offset: .2em; }
+  .mail button:focus-visible { outline: 3px solid #7f8dff; outline-offset: 2px; }
+  .mail small { display: block; font-size: .95rem; margin-top: 1rem; }
+  .scroll:focus-visible { outline: 3px solid #7f8dff; }
+  @media (max-width: 700px) { .facts { grid-template-columns: 1fr; } .mail th, .mail td { padding-left: .45rem; padding-right: .45rem; } }
+</style>
+</head>
+<body>
+<script src="site-data.js"></script>
+<script src="site.js"></script>
+<header class="case">
+  <h1>Five copiers, one daily email</h1>
+  <p>I used to check toner by hand, or hear from a teacher that it had run out. Now one email each afternoon shows how much toner every copier has left and how many pages it has printed.</p>
+  <div class="mail" id="mail"></div>
+</header>
+<main>
+<section class="facts" aria-label="What it covers">
+  <p><b>5</b>copiers at one school</p>
+  <p><b>16</b>values tracked for each: four toner levels and twelve page counts and totals</p>
+  <p><b>1</b>email a day, at 3:45 PM</p>
+</section>
+<section class="work">
+  <h2>Why I built it, and where it stands</h2>
+  <div class="jobs">
+    <article class="job" id="the-problem"><h3>The problem</h3><div><p>I had two ways to find out about low toner: check each copier myself, or wait for a teacher to say it was out. Our print software had low toner alerts, but they were inconsistent.</p><p>Toner is also supposed to ship automatically. The company that handles our printers has had service outages that stopped those shipments.</p></div></article>
+    <article class="job" id="what-changed"><h3>What changed</h3><div><p>We get fewer toner tickets. I haven’t counted them, so I can’t give a number yet.</p><p>The report lets us act before a copier runs out. It also gives us something to check toner shipments against, so we can see when one should have arrived and didn’t.</p></div></article>
+    <article class="job" id="how-it-works"><h3>How it works</h3><div><ol><li>Zabbix, running on an Ubuntu server, asks each copier for its toner levels and page counts over the network, using SNMP.</li><li>Zabbix adds up the separate counters into one black and white total and one color total for each copier.</li><li>Each afternoon, a scheduled Python script gets the latest values from Zabbix.</li><li>The script marks toner at 30% or less as a warning, and 15% or less as critical.</li><li>It emails the report to the school’s IT support address and to me.</li></ol><p>I wrote the script in Python with help from AI.</p></div></article>
+    <article class="job" id="page-counts"><h3>Page counts</h3><div><p>The first version reported toner only. In October 2026, I added black and white and color page totals for every copier to the same email.</p><p>We use them for metered billing, where the cost depends on how many pages are printed. The totals arrive every day, so nobody has to read them off each copier.</p></div></article>
+    <article class="job" id="keeping-it-safe"><h3>Passwords and backups</h3><div><p>The script has no passwords in it. It reads them from a separate settings file on the server, so the code can be stored in GitHub without them.</p><p>The script, its schedule and the steps to restore it are saved in a private repository.</p></div></article>
+    <article class="job" id="what-it-doesnt-do"><h3>What it doesn’t do yet</h3><div><ul><li><b>Warn right away.</b> If toner drops just after the email goes out, the next report is a day later.</li><li><b>Report a copier that’s offline.</b> Nothing sends an alert when one stops answering.</li><li><b>Report its own failure.</b> If the script or the server stops, the only sign is that the email doesn’t arrive.</li></ul></div></article>
+    <article class="job" id="still-deciding"><h3>What I’m still deciding</h3><div><p>Zabbix can send its own alerts, which could cover the gaps above. I haven’t decided whether to move the toner warnings there or keep the script.</p></div></article>
+  </div>
+</section>
+</main>
+<footer><span>Jacob Engel, Minnesota</span><a href="mailto:jacobengel320@gmail.com">jacobengel320@gmail.com</a><a href="Jacob-Engel-Resume.pdf">Résumé</a><a href="https://www.linkedin.com/in/jacob-engel-system-administration/">LinkedIn</a><a href="https://github.com/jacobe-us">github.com/jacobe-us</a></footer>
+<script>
+(() => {
+  // Made-up copiers and numbers. The 15% and 30% limits are the real ones.
+  const START = [
+    ['Front office', [62, 17, 48, 71], 184220, 61340, [4, 3, 2, 3], 640, 210],
+    ['Library', [33, 80, 76, 69], 92415, 18872, [3, 1, 1, 1], 380, 45],
+    ['Staff room', [88, 41, 35, 54], 240936, 33108, [5, 1, 2, 1], 910, 70],
+    ['First floor', [21, 66, 59, 90], 131507, 27450, [3, 2, 1, 1], 520, 95],
+    ['Second floor', [74, 52, 13, 38], 158063, 40219, [4, 2, 1, 2], 600, 130]
+  ];
+  const box = document.getElementById('mail'), n = v => v.toLocaleString('en-US');
+  let day, rows;
+  const reset = () => { day = 1; rows = START.map(r => ({ name: r[0], toner: [...r[1]], bw: r[2], color: r[3], use: r[4], dbw: r[5], dc: r[6] })); };
+  const cell = v => v <= 15 ? `<td class="crit">${v}% critical</td>` : v <= 30 ? `<td class="low">${v}% low</td>` : `<td>${v}%</td>`;
+  box.innerHTML = '<h2>Daily toner report</h2><p class="sum" aria-live="polite"></p><div class="scroll" tabindex="0" role="region" aria-label="Sample report table"></div><div class="acts"><button type="button" data-do="next">See the next day</button><button type="button" class="plain" data-do="swap">Replace critical toner</button><button type="button" class="plain" data-do="reset">Start over</button></div><small>A sample with made-up copiers and numbers. The warning limits are the real ones.</small>';
+  const draw = () => {
+    const all = rows.flatMap(r => r.toner), c = all.filter(v => v <= 15).length, w = all.filter(v => v > 15 && v <= 30).length;
+    box.querySelector('.sum').textContent = `Day ${day}. ${c || w ? `${c} critical, ${w} low.` : 'All toner is above 30%.'}`;
+    box.querySelector('.scroll').innerHTML = `<table><thead><tr>${['Copier', 'Black', 'Cyan', 'Magenta', 'Yellow', 'B&amp;W pages', 'Color pages'].map(t => `<th scope="col">${t}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr><td>${r.name}</td>${r.toner.map(cell).join('')}<td>${n(r.bw)}</td><td>${n(r.color)}</td></tr>`).join('')}</tbody></table>`;
+    box.querySelector('[data-do=swap]').disabled = !c;
+    box.querySelector('[data-do=swap]').style.visibility = c ? '' : 'hidden';
+  };
+  box.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.do === 'reset') reset();
+    if (b.dataset.do === 'swap') rows.forEach(r => { r.toner = r.toner.map(v => v <= 15 ? 100 : v); });
+    if (b.dataset.do === 'next') { day++; rows.forEach(r => { r.toner = r.toner.map((v, i) => Math.max(0, v - r.use[i])); if (r.toner[0] > 0) r.bw += r.dbw; if (r.toner.every(v => v > 0)) r.color += r.dc; }); }
+    draw();
+  });
+  reset(); draw();
+})();
+</script>
+</body>
+</html>
