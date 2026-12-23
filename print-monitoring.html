@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Print monitoring case study | Jacob Engel</title>
-<meta name="description" content="How one daily email reports toner levels and page counts for five school copiers, using Zabbix, SNMP and Python.">
+<title>Zabbix print monitoring | Jacob Engel</title>
+<meta name="description" content="How one weekday email reports toner levels and page counts for five school copiers, using Zabbix, SNMP and Python.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..150,400..900&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
@@ -40,25 +40,26 @@
 <script src="site-data.js"></script>
 <script src="site.js"></script>
 <header class="case">
-  <h1>Five copiers, one daily email</h1>
-  <p>I used to check toner by hand, or hear from a teacher that it had run out. Now one email each afternoon shows how much toner every copier has left and how many pages it has printed.</p>
+  <h1>Five months without a toner outage</h1>
+  <p>Five school copiers used to run out of toner once or twice a month between them. I built a weekday report with Zabbix and Python so I could spot missed shipments before leaving campus.</p>
   <div class="mail" id="mail"></div>
 </header>
 <main>
 <section class="facts" aria-label="What it covers">
   <p><b>5</b>copiers at one school</p>
-  <p><b>16</b>values tracked for each: four toner levels and twelve page counts and totals</p>
-  <p><b>1</b>email a day, at 3:45 PM</p>
+  <p><b>82%</b>less time spent checking toner each week</p>
+  <p><b>$0</b>in additional spending</p>
 </section>
 <section class="work">
   <h2>Why I built it, and where it stands</h2>
   <div class="jobs">
-    <article class="job" id="the-problem"><h3>The problem</h3><div><p>I had two ways to find out about low toner: check each copier myself, or wait for a teacher to say it was out. Our print software had low toner alerts, but they were inconsistent.</p><p>Toner is also supposed to ship automatically. The company that handles our printers has had service outages that stopped those shipments.</p></div></article>
-    <article class="job" id="what-changed"><h3>What changed</h3><div><p>We get fewer toner tickets. I haven’t counted them, so I can’t give a number yet.</p><p>The report lets us act before a copier runs out. It also gives us something to check toner shipments against, so we can see when one should have arrived and didn’t.</p></div></article>
-    <article class="job" id="how-it-works"><h3>How it works</h3><div><ol><li>Zabbix, running on an Ubuntu server, asks each copier for its toner levels and page counts over the network, using SNMP.</li><li>Zabbix adds up the separate counters into one black and white total and one color total for each copier.</li><li>Each afternoon, a scheduled Python script gets the latest values from Zabbix.</li><li>The script marks toner at 30% or less as a warning, and 15% or less as critical.</li><li>It emails the report to the school’s IT support address and to me.</li></ol><p>I wrote the script in Python with help from AI.</p></div></article>
-    <article class="job" id="page-counts"><h3>Page counts</h3><div><p>The first version reported toner only. In October 2026, I added black and white and color page totals for every copier to the same email.</p><p>We use them for metered billing, where the cost depends on how many pages are printed. The totals arrive every day, so nobody has to read them off each copier.</p></div></article>
+    <article class="job" id="the-problem"><h3>The problem</h3><div><p>I was on site three days a week. Most staff didn’t know how to replace a cartridge, so a copier could sit idle for a full day. Black toner ran out most often.</p><p>Automatic shipments sometimes fell through. I needed time to call the supplier or leave a replacement by the copier before heading home.</p></div></article>
+    <article class="job" id="what-changed"><h3>What changed</h3><div><p>I used to spend seven minutes checking five web interfaces on each of my three on-site days. Now I spend about 45 seconds reviewing one email each weekday. That takes my weekly review time from 21 minutes to 3 minutes and 45 seconds.</p><p>I’ve caught missed shipments and replaced or staged cartridges before leaving. In the first five months, I saw no toner-related outages.</p></div></article>
+    <article class="job" id="how-it-works"><h3>How it works</h3><div><p>With no budget for new software, I set up an Ubuntu VM on our existing VMware ESXi host and installed Zabbix and MySQL. I used manufacturer documentation and SNMP Walk to find the identifiers for each reading.</p><ol><li>Zabbix, running on an Ubuntu server, asks each copier for its toner levels and page counts over the network, using SNMP.</li><li>Zabbix adds up the separate counters into one black and white total and one color total for each copier.</li><li>At 3:45 PM Central each weekday, a scheduled Python script gets the latest values from Zabbix.</li><li>The script marks toner at 30% or less as a warning, and 15% or less as critical.</li><li>It uses Microsoft 365 to email the report to the school’s IT support address and to me.</li></ol><p>I wrote the Python script with help from AI so I could put all five copiers in one color-coded email. The 30% warning gives me time to check on automatic shipments around 25%. At 15%, black toner can last as little as two days.</p></div></article>
+    <article class="job" id="page-counts"><h3>Checking the readings</h3><div><p>Some toner colors were mislabeled. I compared my readings with PaperCut’s web interface to correct the mappings. A separate page total was off by one because I’d left out a counter.</p><p>The first version reported toner only. In October 2026, I added black and white and color page totals for every copier to the same email.</p><p>We use them for metered billing, where the cost depends on how many pages are printed. The totals arrive each weekday, so nobody has to read them off each copier.</p></div></article>
+    <article class="job"><h3>Beyond printers</h3><div><p>After a series of unexpected shutdowns, I added ICMP checks for about 18 servers. A ping tells me whether a server responds. It can’t tell me whether its services are healthy.</p></div></article>
     <article class="job" id="keeping-it-safe"><h3>Passwords and backups</h3><div><p>The script has no passwords in it. It reads them from a separate settings file on the server, so the code can be stored in GitHub without them.</p><p>The script, its schedule and the steps to restore it are saved in a private repository.</p></div></article>
-    <article class="job" id="what-it-doesnt-do"><h3>What it doesn’t do yet</h3><div><ul><li><b>Warn right away.</b> If toner drops just after the email goes out, the next report is a day later.</li><li><b>Report a copier that’s offline.</b> Nothing sends an alert when one stops answering.</li><li><b>Report its own failure.</b> If the script or the server stops, the only sign is that the email doesn’t arrive.</li></ul></div></article>
+    <article class="job" id="what-it-doesnt-do"><h3>What it doesn’t do yet</h3><div><ul><li><b>Warn right away.</b> If toner drops just after the email goes out, the next report could be Monday.</li><li><b>Report a copier that’s offline.</b> The email can show an old reading without warning me that a copier stopped responding.</li><li><b>Report its own failure.</b> If the script or the server stops, the only sign is that the email doesn’t arrive.</li></ul></div></article>
     <article class="job" id="still-deciding"><h3>What I’m still deciding</h3><div><p>Zabbix can send its own alerts, which could cover the gaps above. I haven’t decided whether to move the toner warnings there or keep the script.</p></div></article>
   </div>
 </section>
@@ -78,10 +79,10 @@
   let day, rows;
   const reset = () => { day = 1; rows = START.map(r => ({ name: r[0], toner: [...r[1]], bw: r[2], color: r[3], use: r[4], dbw: r[5], dc: r[6] })); };
   const cell = v => v <= 15 ? `<td class="crit">${v}% critical</td>` : v <= 30 ? `<td class="low">${v}% low</td>` : `<td>${v}%</td>`;
-  box.innerHTML = '<h2>Daily toner report</h2><p class="sum" aria-live="polite"></p><div class="scroll" tabindex="0" role="region" aria-label="Sample report table"></div><div class="acts"><button type="button" data-do="next">See the next day</button><button type="button" class="plain" data-do="swap">Replace critical toner</button><button type="button" class="plain" data-do="reset">Start over</button></div><small>A sample with made-up copiers and numbers. The warning limits are the real ones.</small>';
+  box.innerHTML = '<h2>Weekday toner report</h2><p class="sum" aria-live="polite"></p><div class="scroll" tabindex="0" role="region" aria-label="Sample report table"></div><div class="acts"><button type="button" data-do="next">Next weekday</button><button type="button" class="plain" data-do="swap">Replace critical toner</button><button type="button" class="plain" data-do="reset">Start over</button></div><small>A sample with made-up copiers and numbers. The warning limits are the real ones.</small>';
   const draw = () => {
     const all = rows.flatMap(r => r.toner), c = all.filter(v => v <= 15).length, w = all.filter(v => v > 15 && v <= 30).length;
-    box.querySelector('.sum').textContent = `Day ${day}. ${c || w ? `${c} critical, ${w} low.` : 'All toner is above 30%.'}`;
+    box.querySelector('.sum').textContent = `Report ${day}. ${c || w ? `${c} critical, ${w} low.` : 'All toner is above 30%.'}`;
     box.querySelector('.scroll').innerHTML = `<table><thead><tr>${['Copier', 'Black', 'Cyan', 'Magenta', 'Yellow', 'B&amp;W pages', 'Color pages'].map(t => `<th scope="col">${t}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr><td>${r.name}</td>${r.toner.map(cell).join('')}<td>${n(r.bw)}</td><td>${n(r.color)}</td></tr>`).join('')}</tbody></table>`;
     box.querySelector('[data-do=swap]').disabled = !c;
     box.querySelector('[data-do=swap]').style.visibility = c ? '' : 'hidden';
