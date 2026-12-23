@@ -31,7 +31,7 @@
 <div class="labs">
   <section>
     <h2 id="manage-a-schools-google-accounts">Manage a school’s Google accounts</h2>
-    <p class="lead">Try this: Mia has moved up to grade 8. Change her organizational unit and see what opens up. Then put her Chromebook in the Unassigned unit and see what she can get around.</p>
+    <p class="lead">Try this: Mia has moved up to grade 8. Change her organizational unit and see what opens up. Then move the test Chromebook to Unassigned and compare guest access and sign-in.</p>
     <div class="win" id="ga"></div>
   </section>
 </div>
@@ -43,10 +43,11 @@
     <article class="job" id="units-for-policy-groups-for-exceptions"><h3>Units for policy, groups for exceptions</h3><div><p>Put students in units by grade band, because that’s how most policies differ. For one club or class that needs an extra app, turn it on with an access group instead of building a unit for eight students. This works for turning services on. Not every Chrome setting can be set by group, so check first.</p></div></article>
     <article class="job" id="extensions-block-all-allow-a-few"><h3>Extensions: block all, allow a few</h3><div><p>For students, block everything and keep an allowlist. An extension that can read every page can also read grades and messages. Force-install the ones the school depends on, so they can’t be removed.</p></div></article>
     <article class="job" id="rolling-students-up-each-summer"><h3>Rolling students up each summer</h3><div><p>Treat it as one planned change. Check the export for students who are repeating a grade or leaving, and run a few accounts first. Keep the file, because it records where everyone was.</p><pre>gam print users query "orgUnitPath='/Students/Grade 7'" primaryemail ou > before.csv
-gam csv before.csv gam update user "~primaryEmail" ou "/Students/Grade 8"
+# Copy before.csv to approved.csv and take out anyone who isn’t moving
+gam csv approved.csv gam update user "~primaryEmail" ou "/Students/Grade 8"
 
-# To undo it
-gam csv before.csv gam update user "~primaryEmail" ou "~orgUnitPath"</pre><p>Move the oldest grade first, or two grades end up mixed together. Then count the accounts in each unit and compare with the export.</p></div></article>
+# To undo it (check the column names in your file first)
+gam csv approved.csv gam update user "~primaryEmail" ou "~orgUnitPath"</pre><p>Move the oldest grade first, or two grades end up mixed together. Then count the accounts in each unit and compare with the export.</p></div></article>
     <article class="job" id="when-a-student-leaves"><h3>When a student leaves</h3><div><p>Suspend before you delete. Suspending stops sign-in and keeps the mail and Drive files. Transfer anything shared with a class, then delete on the school’s retention schedule. A deleted user can be restored for up to 20 days.</p></div></article>
   </div>
 </section>
@@ -99,7 +100,7 @@ lab('ga', () => {
     <h3 style="margin-top:1.2rem">${S.ous[ou].name}: Chrome</h3>${rows('chrome')}
   </div><div class="stack">
     <div class="row"><h3>${u.name}</h3><label>is in <select data-a="move">${options(Object.entries(S.ous).filter(([k]) => k !== 'root').map(([k]) => [k, full(k)]), u.ou)}</select></label></div>
-    <label>Chromebook is in <select data-a="dev">${options(Object.entries(DEVICE).map(([k, d]) => [k, d[0]]), dev)}</select></label>
+    <label>Test Chromebook is in <select data-a="dev">${options(Object.entries(DEVICE).map(([k, d]) => [k, d[0]]), dev)}</select></label>
     <div><div class="lid"><div class="screen">
       ${Object.entries(KEYS).map(([k, [t]]) => { const v = value(u.ou, k); return `<div class="tile"><span>${t}</span><span class="${v ? 'ok' : 'bad'}">${v ? 'Available' : 'Blocked'}</span></div>`; }).join('')}
       <div class="tile"><span>Guest mode (device)</span><span class="${DEVICE[dev][1] ? 'warn' : 'ok'}">${DEVICE[dev][1] ? 'On' : 'Off'}</span></div><div class="tile"><span>Sign-in (device)</span><span>${DEVICE[dev][2]}</span></div>
@@ -116,7 +117,7 @@ lab('ga', () => {
     cmd = `gam update user ${u.id}@school.example ou "${full(u.ou)}"`;
     return note = diff.length ? `Changed: ${diff.map(k => `${KEYS[k][0]} is now ${word(value(u.ou, k)).toLowerCase()}`).join(', ')}. In a real domain this can take a while to reach the Chromebook.` : 'Nothing changed for this person. Both units resolve to the same settings.';
   },
-  dev: (_, e) => { dev = e.value; cmd = ''; return note = { student: 'Guest mode is off and only school accounts can sign in, so the student settings always apply.', staff: 'Guest mode is off, but a personal account can sign in here, and it won’t get the student settings.', none: 'The student’s unit is right, but the Chromebook’s isn’t. Guest mode is on, so anyone can skip every user setting above.' }[dev]; },
+  dev: (_, e) => { dev = e.value; cmd = ''; return note = { student: 'Guest mode is off and only school accounts can sign in. Each person still gets the settings of their own account, so a teacher signing in here gets staff settings.', staff: 'Guest mode is off, but a personal account can sign in here, and it won’t get any of the school’s user settings.', none: 'The person’s unit hasn’t changed, but the Chromebook’s has. Guest mode is on, so anyone can skip every user setting above.' }[dev]; },
   set: (k, e) => {
     const was = S.users.map(u => value(u.ou, k));
     if (e.value === '') delete S.ous[ou].set[k]; else S.ous[ou].set[k] = +e.value;

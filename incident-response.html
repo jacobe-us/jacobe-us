@@ -11,6 +11,8 @@
 <link rel="stylesheet" href="site.css">
 <style>
 #logs td:first-child, #logs th:first-child { padding-left: 1.1rem; }
+#logs .scroll:first-of-type td:first-child, #logs .scroll:first-of-type th:first-child { position: sticky; left: 0; background: #fff; white-space: nowrap; }
+#logs tr.on td:first-child { background: #dfe3ff !important; }
 #logs tr.on { background: #dfe3ff; }
 #act .cols { grid-template-columns: 1.1fr 1fr; }
 .way { display: flex; justify-content: space-between; gap: 1rem; padding: .45rem 0; border-bottom: 1px solid var(--line); }
@@ -72,8 +74,8 @@ Get-InboxRule -Mailbox $u -IncludeHidden</pre>
   const AUDIT = [['10:20', 'Entra audit', 'User registered security info: authenticator app', '203.0.113.77'], ['10:22', 'Entra audit', 'Consent to application: MailSync Pro', '203.0.113.77'], ['10:26', 'Mailbox audit', 'New-InboxRule: move replies to RSS Feeds', '203.0.113.77']];
   let marks = new Set(), out = '', solved = false;
   lab('logs', () => `<div class="bar"><span>Sign-in log: dana@school.example</span><span class="row"><button class="btn small" data-a="clear">Clear</button><button class="btn small" data-a="check">Check my answer</button></span></div>
-    <div class="scroll"><table><tr><th>Mark</th><th>Time</th><th>Location</th><th>IP address</th><th>Device</th><th>App</th><th>Multifactor</th></tr>
-    ${ROWS.map((r, i) => `<tr class="${marks.has(i) ? 'on' : ''}"><td><button class="btn small" data-a="mark:${i}" aria-pressed="${marks.has(i)}" aria-label="Mark ${r[0]} as suspicious">Suspicious</button></td>${r.slice(0, 6).map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>
+    <div class="scroll"><table><tr><th>Time</th><th>Location</th><th>IP address</th><th>Device</th><th>App</th><th>Multifactor</th></tr>
+    ${ROWS.map((r, i) => `<tr class="${marks.has(i) ? 'on' : ''}"><td><b>${r[0]}</b> <button class="btn small" data-a="mark:${i}" aria-pressed="${marks.has(i)}" aria-label="Mark ${r[0]} as suspicious">Suspicious</button></td>${r.slice(1, 6).map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>
     ${out ? `<p class="msg" style="margin:1rem">${out}</p>` : ''}
     ${solved ? `<div class="scroll"><table><tr><th>Time</th><th>Log</th><th>Event</th><th>IP address</th></tr>${AUDIT.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>` : ''}`, {
     mark: i => { i = +i; marks.has(i) ? marks.delete(i) : marks.add(i); out = ''; solved = false; },
@@ -104,11 +106,11 @@ Get-InboxRule -Mailbox $u -IncludeHidden</pre>
     rule: ['Delete the mail rule', 1, 'Remove-InboxRule -Mailbox dana@school.example -Identity $rule      # Exchange Online', 'Replies and warnings reach her inbox again.'],
     call: ['Phone Dana on a known number', 3, '', 'It’s really her. She clicked a shared-file link at 10:14 and signed in. You called because the attacker can read her email.'],
     verify: ['Check for new activity', 5, `Get-MgAuditLogSignIn -Filter "userPrincipalName eq 'dana@school.example'" -Top 20      # also check mail trace`, ''],
-    scope: ['Check what was opened and who clicked', 10, 'Search-UnifiedAuditLog -UserIds dana@school.example -StartDate $start -EndDate $end', 'They read 31 messages and opened no student records. Four staff clicked the phishing link, and each one needs the same review.'],
+    scope: ['Check what was opened and who clicked', 10, 'Search-UnifiedAuditLog -UserIds dana@school.example -StartDate $start -EndDate $end      # what the account opened\nGet-MessageTraceV2 -SenderAddress dana@school.example -StartDate $start -EndDate $end      # who received the phishing\nGet-SafeLinksDetailReport -StartDate $start -EndDate $end      # who clicked, if Safe Links is on', 'The audit log shows 31 messages read, and no student records in the logs you have. That isn’t proof none were seen. The click report shows four staff opened the link, and each one needs the same review.'],
     purge: ['Remove the phishing from inboxes', 8, 'New-ComplianceSearchAction -SearchName "Dana phish" -Purge -PurgeType SoftDelete      # needs a finished search', '']
   };
   const LAG = 5;
-  const fresh = () => ({ t: 0, sent: 46, open: new Set(Object.keys(WAYS)), ends: null, done: new Set(), log: [], note: '', cmd: '', end: '', lost: false });
+  const fresh = () => ({ t: 0, sent: 46, open: new Set(Object.keys(WAYS)), ends: null, done: new Set(), log: [], note: '', cmd: '', end: '', lost: false, blocked: false });
   let S = fresh();
   const clock = t => { const m = 11 * 60 + 10 + t, h = Math.floor(m / 60); return `${h > 12 ? h - 12 : h}:${String(m % 60).padStart(2, '0')}`; };
   const has = k => S.done.has(k);
@@ -122,8 +124,8 @@ Get-InboxRule -Mailbox $u -IncludeHidden</pre>
     }
   }
   const report = () => {
-    const gaps = [S.lost && 'Something was removed before anyone recorded it.', !has('logs') && 'The logs weren’t exported, and they expire.', !has('scope') && 'Nobody has checked what was opened or who clicked.', !has('purge') && 'The phishing is still in staff inboxes.'].filter(Boolean);
-    return `<p class="msg"><b>Account returned after ${S.end} minutes, with ${S.sent} emails sent.</b> ${gaps.length ? 'The incident stays open. ' + gaps.join(' ') : 'Still open: review the four staff who clicked, check Dana’s computer, and give leadership the facts they need to decide on notifications.'}</p>`;
+    const gaps = [!S.blocked && 'Sign-in was never blocked, so say in the report why the password reset came first.', S.lost && 'Something was removed before anyone recorded it.', !has('logs') && 'The logs weren’t exported, and they expire.', !has('scope') && 'Nobody has checked what was opened or who clicked.', !has('purge') && 'The phishing is still in staff inboxes.'].filter(Boolean);
+    return `<p class="msg"><b>Account returned after ${S.end} minutes, with ${S.sent} emails sent.</b> ${gaps.length ? 'The investigation stays open. ' + gaps.join(' ') : 'Still open: review the four staff who clicked, check Dana’s computer, and give leadership the facts they need to decide on notifications.'}</p>`;
   };
   const status = () => [
     ['Contained', has('verify') && !S.open.has('session')], ['Evidence saved', has('logs') && has('copy') && !S.lost],
@@ -133,7 +135,7 @@ Get-InboxRule -Mailbox $u -IncludeHidden</pre>
   lab('act', () => `<div class="bar"><span>${clock(S.t)}, ${S.sent} phishing emails sent</span><button class="btn small" data-a="reset">Start over</button></div>
     <div class="cols"><div class="stack">
       <h3>Choose your next step</h3>
-      <div>${Object.entries(STEPS).map(([k, s]) => `<button class="item" data-a="step:${k}" ${has(k) ? 'disabled style="opacity:.55"' : ''}>${s[0]}<small>${has(k) ? 'Done' : s[1] + ' min'}</small></button>`).join('')}</div>
+      <div>${Object.entries(STEPS).map(([k, s]) => `<button class="item" data-a="step:${k}" ${has(k) || (S.end && k !== 'scope' && k !== 'purge') ? 'disabled style="opacity:.55"' : ''}>${s[0]}<small>${has(k) ? 'Done' : S.end && k !== 'scope' && k !== 'purge' ? 'Not done' : s[1] + ' min'}</small></button>`).join('')}</div>
       <button class="btn go" data-a="give" ${S.end ? 'disabled' : ''}>Give the account back to Dana</button>
     </div><div class="stack">
       <h3>The attacker’s ways in</h3>
@@ -147,14 +149,16 @@ Get-InboxRule -Mailbox $u -IncludeHidden</pre>
     step: k => {
       const s = STEPS[k];
       S.log.push([clock(S.t), s[0]]); S.done.add(k); S.cmd = s[2]; S.note = s[3]; S.back = false;
+      if (k === 'block') S.blocked = true;
       if (WAYS[k] && k !== 'session') S.open.delete(k);
       if (k === 'session') S.ends = S.t + 1 + LAG;
       if ((k === 'rule' || k === 'app') && !has('copy')) { S.lost = true; S.note += ' But you hadn’t recorded it first, so the report can’t show exactly what it did.'; }
       pass(s[1]);
       if (k === 'verify') {
         if (S.open.has('session')) { S.done.delete('verify'); S.note = S.ends !== null ? 'Mail is still going out. The old session hasn’t ended yet, so check again.' : 'They’re still active. Revoke their sessions first.'; }
-        else S.note = 'No new sign-ins and no new mail since the session ended. Keep an alert on this account for the next few weeks.';
+        else S.note = 'No new sign-ins or mail in this first check. One quiet check isn’t proof, so look again in an hour and keep an alert on the account for a few weeks.';
       }
+      if (k === 'scope' && S.open.has('session')) { S.done.delete('scope'); S.note = 'They’re still active, so any answer would be out of date in a minute. Contain the account, then look again.'; }
       if (k === 'purge') {
         if (S.open.has('session')) { S.done.delete('purge'); S.note = 'Removed, but they’re still sending. You’ll have to run this again once the session ends.'; }
         else S.note = 'The phishing is out of staff inboxes. Removing it doesn’t help anyone who already clicked.';
@@ -165,7 +169,7 @@ Get-InboxRule -Mailbox $u -IncludeHidden</pre>
     give: () => {
       const left = [...S.open].map(k => WAYS[k]), wait = [!has('verify') && 'check for new activity', !has('call') && 'confirm by phone that you’re dealing with Dana'].filter(Boolean);
       if (left.length || wait.length) return S.note = `Not yet. ${left.length ? `Still open: ${left.join(', ')}. ` : ''}${wait.length ? `Before you return it, ${wait.join(' and ')}.` : ''}`;
-      S.log.push([clock(S.t), 'Account re-enabled and returned to Dana']); S.cmd = ''; S.note = '';
+      S.log.push([clock(S.t), S.blocked ? 'Sign-in unblocked, account returned to Dana' : 'Account returned to Dana. Sign-in was never blocked']); S.cmd = ''; S.note = '';
       S.end = S.t;
       return `Account returned after ${S.t} minutes.`;
     },

@@ -13,28 +13,28 @@
       <div id="results" role="listbox" aria-label="Search results" hidden></div>
     </form>
     <nav aria-label="Main"><a href="${home}#projects">Projects</a><a href="${home}#experience">Experience</a><a href="https://github.com/jacobe-us">GitHub</a></nav>
-    <button class="labs-button" aria-expanded="false" aria-controls="labs-bar">Labs</button>
+    <button class="labs-button" aria-expanded="false" aria-controls="labs-bar">Menu</button>
   </div>
   <nav class="labs-bar" id="labs-bar" aria-label="Labs"><ul>${Object.entries(LABS).map(([k, [title, text, tries, notes]]) => `
-    <li data-lab="${k}"><a class="tab" href="${k}.html"${here === k + '.html' ? ' aria-current="page"' : ''}>${title}</a>
-      <div class="mega"><div class="mega-in">
+    <li data-lab="${k}"><a class="tab" href="${k}.html"${here === k + '.html' ? ' aria-current="page"' : ''}>${title}</a><button class="more" aria-expanded="false" aria-controls="mega-${k}" aria-label="What’s in ${title}"></button>
+      <div class="mega" id="mega-${k}"><div class="mega-in">
         <a class="mega-pic" href="${k}.html" tabindex="-1" aria-hidden="true"><img src="img/${k}.webp" alt="" loading="lazy"></a>
         <div><p class="mega-title">${title}</p><p>${text}</p><a class="mega-go" href="${k}.html">Open the lab</a></div>
         <div><p class="mega-head">Try it</p>${list(tries)}</div>
         <div><p class="mega-head">Read the notes</p>${list(notes)}</div>
-      </div></div></li>`).join('')}</ul></nav>
+      </div></div></li>`).join('')}<li class="small-only"><a class="tab" href="${home}#projects">Projects</a></li><li class="small-only"><a class="tab" href="${home}#experience">Experience</a></li><li class="small-only"><a class="tab" href="https://github.com/jacobe-us">GitHub</a></li></ul></nav>
   <div class="scrim" aria-hidden="true"></div>`);
   document.addEventListener('DOMContentLoaded', () => { document.querySelector('main').id = 'main'; });
 
   // Labs bar: opens on hover or keyboard focus, closes on Escape
   const bar = document.getElementById('labs-bar'), tabs = [...bar.querySelectorAll('li[data-lab]')];
-  const wide = matchMedia('(min-width: 1001px)');
+  const wide = matchMedia('(min-width: 1201px)');
   let timer, open = null;
   function show(li) {
     clearTimeout(timer);
     if (li === open) return;
     open = li;
-    tabs.forEach(t => t.classList.toggle('open', t === li));
+    tabs.forEach(t => { t.classList.toggle('open', t === li); t.querySelector('.more').setAttribute('aria-expanded', t === li); });
     document.body.classList.toggle('menu-open', !!li);
     window.Rack?.pick(li ? li.dataset.lab : null);
   }
@@ -42,11 +42,11 @@
   tabs.forEach(li => {
     li.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && wide.matches) later(li, open ? 60 : 160); });
     li.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') later(null, 180); });
-    li.addEventListener('focusin', e => { if (wide.matches && e.target.matches(':focus-visible')) show(li); });
+    li.querySelector('.more').addEventListener('click', () => show(li === open ? null : li));
   });
   bar.addEventListener('focusout', e => { if (!bar.contains(e.relatedTarget)) later(null, 50); });
   bar.addEventListener('click', e => { if (e.target.closest('a')) { show(null); toggle(false); } });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') { show(null); toggle(false); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { const was = open; show(null); toggle(false); if (was?.contains(document.activeElement)) was.querySelector('.more').focus(); } });
   const button = document.querySelector('.labs-button');
   function toggle(yes) { bar.classList.toggle('shown', yes); button.setAttribute('aria-expanded', yes); }
   button.onclick = () => toggle(!bar.classList.contains('shown'));
@@ -55,32 +55,36 @@
   const input = document.getElementById('search'), box = document.getElementById('results');
   const safe = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
   let hits = [], at = -1;
+  const ALSO = { gpo: 'group policy', gpos: 'group policy', mfa: 'authenticator', '2fa': 'authenticator', ad: 'active directory', entra: 'microsoft entra', azure: 'cloud', vm: 'virtual machine', vms: 'virtual machine', wifi: 'wi-fi', chromebooks: 'chromebook', ou: 'organizational unit', cert: 'certif', certs: 'certif', resume: 'experience', job: 'experience' };
   function find() {
-    const words = input.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
-    hits = !words.length ? [] : SEARCH.map(r => {
-      const t = r[0].toLowerCase(), all = (r[0] + ' ' + r[1] + ' ' + r[3]).toLowerCase();
-      if (!words.every(w => all.includes(w))) return null;
-      return [words.reduce((n, w) => n + (t.startsWith(w) ? 6 : t.includes(w) ? 4 : 1), 0) + (r[3] === 'Project' ? 1.5 : r[3] === 'Lab' ? 1 : 0), r];
-    }).filter(Boolean).sort((a, b) => b[0] - a[0]).slice(0, 7).map(h => h[1]);
+    const typed = input.value.toLowerCase().trim(), ways = [typed, ALSO[typed]].filter(Boolean);
+    const score = r => Math.max(...ways.map(q => {
+      const words = q.split(/\s+/), t = r[0].toLowerCase(), text = (r[1] + ' ' + r[3]).toLowerCase(), all = t + ' ' + text;
+      if (!words.every(w => all.includes(w))) return 0;
+      const phrase = t === q ? 40 : t.includes(q) ? 24 : text.includes(q) ? 10 : 0;
+      return phrase + words.reduce((n, w) => n + (t.includes(w) ? 3 : 1), 0) + { Project: 6, Work: 5, Lab: 4 }[r[3]] || phrase + words.reduce((n, w) => n + (t.includes(w) ? 3 : 1), 0);
+    }));
+    hits = !typed ? [] : SEARCH.map(r => [score(r), r]).filter(h => h[0]).sort((a, b) => b[0] - a[0]).slice(0, 7).map(h => h[1]);
     at = hits.length ? 0 : -1;
-    draw(words);
+    draw(!!typed);
   }
-  function draw(words = input.value.trim() ? [1] : []) {
-    box.hidden = !words.length;
-    input.setAttribute('aria-expanded', !box.hidden);
+  function close() { box.hidden = true; input.setAttribute('aria-expanded', false); input.removeAttribute('aria-activedescendant'); }
+  function draw(yes = true) {
+    if (!yes) return close();
+    box.hidden = false;
+    input.setAttribute('aria-expanded', true);
     box.innerHTML = hits.length ? hits.map((r, i) => `<a role="option" id="hit${i}" tabindex="-1" aria-selected="${i === at}" href="${r[2]}"><b>${safe(r[0])}</b><span>${safe(r[3])}</span></a>`).join('') : '<p>Nothing found. Try a product, such as Group Policy or VLAN.</p>';
     at < 0 ? input.removeAttribute('aria-activedescendant') : input.setAttribute('aria-activedescendant', 'hit' + at);
   }
   input.addEventListener('input', find);
   input.addEventListener('focus', () => { show(null); if (input.value) find(); });
+  input.addEventListener('blur', e => { if (!box.contains(e.relatedTarget)) setTimeout(close, 150); });
   input.addEventListener('keydown', e => {
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { if (hits.length) { e.preventDefault(); at = (at + (e.key === 'ArrowDown' ? 1 : -1) + hits.length) % hits.length; draw(); } }
-    if (e.key === 'Escape') { input.value = ''; find(); }
+    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && hits.length) { e.preventDefault(); at = (at + (e.key === 'ArrowDown' ? 1 : -1) + hits.length) % hits.length; draw(); }
+    if (e.key === 'Escape') { input.value = ''; close(); }
   });
-  input.form.addEventListener('submit', e => { e.preventDefault(); if (hits[at]) { box.hidden = true; location.href = hits[at][2]; } });
-  document.addEventListener('pointerdown', e => { if (!e.target.closest('.search')) box.hidden = true; });
-  box.addEventListener('click', () => { box.hidden = true; });
-  document.addEventListener('keydown', e => { if (e.key === '/' && !e.target.closest('input, select, textarea')) { e.preventDefault(); input.focus(); } });
+  input.form.addEventListener('submit', e => { e.preventDefault(); if (hits[at]) { const to = hits[at][2]; close(); location.href = to; } });
+  box.addEventListener('click', close);
 
   // Invert effect: a circle that follows the mouse and flips the colors under it.
   // It shrinks over controls so their real colors stay readable.
@@ -89,8 +93,8 @@
   lens.className = 'lens'; lens.setAttribute('aria-hidden', 'true');
   document.body.append(lens);
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let on = true, x = 0, y = 0, tx = 0, ty = 0, size = 0, want = 0, going = false;
-  try { on = localStorage.getItem('invert') !== 'off'; } catch {}
+  let on = !calm, x = 0, y = 0, tx = 0, ty = 0, size = 0, want = 0, going = false;
+  try { const saved = localStorage.getItem('invert'); if (saved) on = saved === 'on'; } catch {}
   function step() {
     const k = calm ? 1 : .22;
     x += (tx - x) * k; y += (ty - y) * k; size += (want - size) * (calm ? 1 : .16);
@@ -102,7 +106,7 @@
     if (e.pointerType !== 'mouse') return;
     if (!size && !want) { x = e.clientX; y = e.clientY; }
     tx = e.clientX; ty = e.clientY;
-    const t = e.target.closest?.('.win, .switch, .panel, .run, .labs-bar, .search') ? 22 : e.target.closest?.('h1, h2, .big, #rack') ? 320 : 200;
+    const t = e.target.closest?.('.win, .switch, .panel, .run, .labs-bar, .search') ? 22 : e.target.closest?.('h1, h2, .big') ? 320 : e.target.closest?.('#rack') ? 90 : 160;
     want = on ? t : 0;
     go();
   });
@@ -148,6 +152,8 @@ function lab(id, render, actions) {
   };
   const run = el => {
     const [name, ...rest] = el.dataset.a.split(':');
+    // A draft name belongs to the place it was typed
+    if (name === 'reset' || name === 'ou') root.querySelectorAll('input[id]').forEach(e => { e.value = ''; });
     const said = actions[name](rest.join(':'), el);
     paint();
     if (typeof said === 'string') live.textContent = said;

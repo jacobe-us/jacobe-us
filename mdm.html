@@ -57,13 +57,18 @@ const WALLS = { blue: ['Blue', 'linear-gradient(160deg,#2747c9,#6f9df0)'], green
 const GROUPS = ['Grade 3 cart', 'Teachers'];
 const fresh = () => ({
   want: Object.fromEntries(GROUPS.map(g => [g, { apps: [], wall: 'grey', cam: true }])),
-  pads: Array.from({ length: 8 }, (_, i) => ({ n: i + 1, g: GROUPS[i < 5 ? 0 : 1], sup: i !== 3, awake: i !== 1 && i !== 6, apps: [], wall: 'grey', cam: true, lost: false, q: [] }))
+  pads: Array.from({ length: 8 }, (_, i) => ({ n: i + 1, g: GROUPS[i < 5 ? 0 : 1], sup: i !== 3, asm: i !== 3, asks: [], awake: i !== 1 && i !== 6, apps: [], wall: 'grey', cam: true, lost: false, q: [] }))
 });
 let S = fresh(), group = GROUPS[0], sel = 4, log = [], note = '';
 const P = () => S.pads[sel - 1], targets = () => S.pads.filter(p => group === 'All iPads' || p.g === group);
 const label = c => c.app ? `Install ${APPS[c.app][0]}` : c.wall ? `Set ${WALLS[c.wall][0]} wallpaper` : 'cam' in c ? `${c.cam ? 'Allow' : 'Block'} the camera` : c.lost ? 'Turn on Lost Mode' : 'Turn off Lost Mode';
 function run(p, c) {
-  if (!p.sup) return c.app ? ['warn', 'Waiting for the person to tap Install'] : ['bad', 'Failed: not supervised'];
+  // Silent installs, wallpaper, camera blocking and Lost Mode all need supervision
+  if (!p.sup) {
+    if (!c.app) return ['bad', 'Failed: needs supervision'];
+    if (!p.apps.includes(c.app) && !p.asks.includes(c.app)) p.asks.push(c.app);
+    return ['warn', 'Waiting for the person to tap Install'];
+  }
   if (c.app) { if (!p.apps.includes(c.app)) p.apps.push(c.app); }
   else Object.assign(p, c);
   return ['ok', 'Done'];
@@ -71,8 +76,14 @@ function run(p, c) {
 const add = (p, c, r) => { log.unshift([`iPad ${p.n}`, label(c), ...r]); log = log.slice(0, 9); };
 // The state we’ve asked for, counting commands that haven’t arrived yet
 const asked = p => p.q.reduce((v, c) => 'lost' in c ? c.lost : v, p.lost);
+function queue(p, c) {
+  const same = x => Object.keys(x)[0] === Object.keys(c)[0] && (!c.app || x.app === c.app);
+  p.q.filter(same).forEach(x => add(p, x, ['', 'Replaced by a newer command']));
+  p.q = [...p.q.filter(x => !same(x)), c];
+  return ['warn', 'Waiting for check-in'];
+}
 function send(c, list = targets()) {
-  const r = list.map(p => { const x = p.awake ? run(p, c) : (p.q = p.q.filter(x => Object.keys(x)[0] !== Object.keys(c)[0] || (c.app && x.app !== c.app)), p.q.push(c), ['warn', 'Waiting for check-in']); add(p, c, x); return x[0]; });
+  const r = list.map(p => { const x = p.awake ? run(p, c) : queue(p, c); add(p, c, x); return x[0]; });
   const n = k => r.filter(x => x === k).length;
   return note = `${label(c)}: ${n('ok')} done${n('warn') ? `, ${n('warn')} waiting` : ''}${n('bad') ? `, ${n('bad')} failed` : ''}.`;
 }
@@ -86,8 +97,8 @@ lab('mdm', () => {
     <h3>Change the wallpaper</h3><div class="row">${Object.entries(WALLS).map(([k, w]) => `<button class="btn small" data-a="wall:${k}">${w[0]}</button>`).join('')}</div>
     <h3>Camera</h3><div class="row"><button class="btn small" data-a="cam:0">Block</button><button class="btn small" data-a="cam:1">Allow</button></div>
     <h3>iPad ${p.n} only</h3>
-    <p>${p.g}. ${p.sup ? 'Supervised' : '<span class="bad">Not supervised</span>'}. ${p.awake ? 'Online' : `Offline, ${p.q.length} waiting`}.${p.cam ? '' : ' Camera blocked.'}</p>
-    <div class="row"><button class="btn small" data-a="wake">${p.awake ? 'Take offline' : 'Bring online'}</button><button class="btn small" data-a="lost">${asked(p) ? 'End Lost Mode' : 'Lost Mode'}</button><button class="btn small" data-a="erase">Erase and re-enroll</button></div>
+    <p>${p.g}. ${p.sup ? 'Supervised' : '<span class="bad">Not supervised</span>'}. ${p.awake ? 'Online' : `Offline, ${p.q.length} waiting`}.${p.cam ? '' : ' Camera blocked.'}${p.asm ? '' : ' Not assigned in Apple School Manager.'}</p>
+    <div class="row"><button class="btn small" data-a="wake">${p.awake ? 'Take offline' : 'Bring online'}</button><button class="btn small" data-a="lost">${asked(p) ? 'End Lost Mode' : 'Lost Mode'}</button><button class="btn small" data-a="erase">Erase and re-enroll</button>${p.asm ? '' : '<button class="btn small" data-a="asm">Assign in School Manager</button>'}${p.asks.length && p.awake ? '<button class="btn small" data-a="tap">Person taps Install</button><button class="btn small" data-a="no">Person taps Cancel</button>' : ''}</div>
   </div><div class="stack">
     <div class="fleet">${S.pads.map(d => `<button class="pad" data-a="sel:${d.n}" aria-pressed="${d.n === sel}" aria-label="iPad ${d.n}, ${d.g}, ${d.awake ? 'online' : 'offline'}, apps: ${d.apps.map(a => APPS[a][0]).join(', ') || 'none'}"><span class="glass"><span class="view${d.awake ? '' : ' sleep'}" style="background:${d.lost ? '#0d1452' : WALLS[d.wall][1]}">${d.lost ? '<span class="lost">Lost iPad. Please return it to the school office.</span>' : d.apps.map(a => `<span><i style="background:${APPS[a][1]}">${APPS[a][0][0]}</i>${APPS[a][0]}</span>`).join('')}</span></span><small>iPad ${d.n}${d.sup ? '' : ', not supervised'}${d.awake ? '' : ', offline'}</small></button>`).join('')}</div>
     ${note ? `<p class="msg">${note}</p>` : ''}
@@ -106,9 +117,13 @@ lab('mdm', () => {
     const q = p.q; p.q = []; q.forEach(c => add(p, c, run(p, c)));
     return note = `iPad ${p.n} checked in${q.length ? ` and picked up ${q.length} waiting ${q.length === 1 ? 'command' : 'commands'}` : ''}.`;
   },
+  asm: () => { P().asm = true; return note = `iPad ${sel} is assigned to your server in Apple School Manager. That takes effect the next time it’s erased.`; },
+  tap: () => { const p = P(); p.asks.forEach(a => { p.apps.push(a); add(p, { app: a }, ['ok', 'Installed by the person']); }); p.asks = []; return note = `Installed on iPad ${p.n}, because someone tapped Install.`; },
+  no: () => { const p = P(); p.asks.forEach(a => add(p, { app: a }, ['bad', 'Declined by the person'])); p.asks = []; return note = `Declined on iPad ${p.n}. Without supervision, you can’t force it.`; },
   erase: () => {
     const p = P(), w = S.want[p.g];
-    Object.assign(p, { sup: true, awake: true, lost: false, q: [], apps: [...w.apps], wall: w.wall, cam: w.cam });
+    if (!p.asm) return note = `Stopped before erasing. iPad ${p.n} isn’t assigned to your server in Apple School Manager, so it would come back with no management at all. Assign it first.`;
+    Object.assign(p, { sup: true, awake: true, lost: false, q: [], asks: [], apps: [...w.apps], wall: w.wall, cam: w.cam });
     return note = `iPad ${p.n} came back supervised, joined ${p.g} and picked up everything assigned to that group. Anything saved only on the iPad is gone. In real life this needs the iPad assigned to your server in Apple School Manager, a working network and enough app licenses.`;
   },
   reset: () => { S = fresh(); group = GROUPS[0]; sel = 4; log = []; note = ''; return 'Reset.'; }

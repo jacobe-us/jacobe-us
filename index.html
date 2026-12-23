@@ -17,7 +17,8 @@
   h1 { font-size: clamp(3.6rem, 10vw, 11.5rem); font-weight: 900; font-stretch: 130%; line-height: .82; letter-spacing: -.05em; margin-left: -.04em; }
   .role { margin-top: 1.75rem; font-weight: 600; font-size: clamp(1.15rem, 1.5vw, 1.4rem); line-height: 1.35; }
   .intro { margin-top: .5rem; font-size: clamp(1.125rem, 1.4vw, 1.3rem); line-height: 1.5; max-width: 44ch; }
-  .now { margin-top: 1.75rem; min-height: 6.2rem; max-width: 34rem; }
+  .proof { margin-top: 1.25rem; } .proof a { display: inline-block; background: #fff; color: var(--ink); font-weight: 600; text-decoration: none; padding: .75rem 1.25rem; border-radius: 8px; } .proof a:hover { background: #cfd6ff; }
+  .now { margin-top: 1.5rem; min-height: 6.2rem; max-width: 34rem; }
   .now b { display: block; font: 800 1.5rem/1.15 "Anybody", system-ui, sans-serif; font-stretch: 115%; }
   .now a { font-weight: 600; text-underline-offset: 5px; }
   .stage { position: relative; min-height: 34rem; }
@@ -35,6 +36,7 @@
   .cta { display: inline-block; margin-top: 2rem; background: #fff; color: var(--ink); font-weight: 600; text-decoration: none; padding: .85rem 1.5rem; border-radius: 8px; }
   .cta:hover { background: #cfd6ff; }
   .run { background: #18216b; border-radius: 16px; padding: clamp(1.1rem, 2.4vw, 2rem); font-size: 1.05rem; line-height: 1.45; }
+  .note { margin-bottom: .9rem; }
   .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
   .acct { background: #0d1452; border-radius: 12px; padding: 1.1rem 1.2rem; border: 2px solid #3a469f; transition: background .4s, border-color .4s; }
   .acct b { display: block; font-size: 1.35rem; margin-top: .3rem; }
@@ -141,6 +143,7 @@
     <h1>Jacob<br>Engel</h1>
     <p class="role">IT field technician, systems and network administration</p>
     <p class="intro">I work for a managed IT provider that supports Minnesota charter schools. My work covers Active Directory, Google Workspace, networks and devices, and I use PowerShell to automate administrative tasks that repeat across schools.</p>
+    <p class="proof"><a href="#provisioning">See how I provision accounts in Active Directory and Google</a></p>
     <div class="now" id="now"></div>
   </div>
   <div class="stage"><img src="img/rack.webp" alt="An equipment rack holding a switch, servers, a laptop and a row of iPads"><canvas id="rack" aria-hidden="true"></canvas></div>
@@ -148,20 +151,20 @@
 
 <main>
 <section class="feature" id="projects">
-  <h2 class="big" id="provisioning">200 accounts, two systems, by hand</h2>
+  <h2 class="big" id="provisioning">200 accounts by hand. Then a script.</h2>
   <div class="feature-in">
     <div>
-      <p>Each account took 5 to 7 minutes across Active Directory and Google Workspace, plus group memberships and licenses. That’s around 20 hours of repeated clicking, with a chance to miss a step every time.</p>
-      <p>I built a PowerShell workflow to do it. It has created its first 10 real accounts at one school, with no failed runs so far.</p>
+      <p>Before the script, more than 200 accounts were created manually in Active Directory and Google Workspace, at 5 to 7 minutes each. For 200 accounts, that’s roughly 17 to 23 hours, before group memberships and licenses.</p>
+      <p>I designed a PowerShell workflow to replace that. It’s early: 10 accounts created at one school so far, with no failed runs.</p>
       <h3>What I decided, and why</h3>
       <ul>
-        <li><b>Nothing goes live early.</b> New accounts stay disabled in Active Directory and suspended in Google until both check out.</li>
-        <li><b>Write down every step.</b> A recovery journal means a stopped run can resume instead of starting over.</li>
+        <li><b>Check both before enabling either.</b> New accounts stay disabled in Active Directory and suspended in Google until both are verified.</li>
+        <li><b>Record completed steps.</b> A journal lets an administrator resume an interrupted run instead of starting over.</li>
         <li><b>Preview first.</b> A test mode shows the plan before anything changes.</li>
       </ul>
       <a class="cta" href="https://github.com/jacobe-us/hybrid-school-user-provisioning-template">See the script on GitHub</a>
     </div>
-    <div class="run" id="run"></div>
+    <div><p class="note">An illustration of how an interrupted run is meant to work. It isn’t connected to the real script.</p><div class="run" id="run"></div></div>
   </div>
 </section>
 
@@ -177,7 +180,7 @@
 </section>
 
 <section class="sim" id="switch-lab" aria-label="Interactive network switch">
-    <h2>Break a switch</h2>
+    <h2>See what survives an uplink failure</h2>
     <p class="lead">Select a port to shut it down or change its VLANs. In this model, VLANs can’t talk to each other, each has its own DHCP range, and the servers and internet sit past the uplink on port 24.</p>
     <div class="switch" id="switch">
       <div class="label"><b>school-sw-01</b><span><span class="status"></span><span id="up"></span></span></div>
@@ -213,8 +216,9 @@
 // The text beside the rack follows whichever lab is active
 (() => {
   const now = document.getElementById('now');
-  const show = k => { now.innerHTML = k ? `<b>${LABS[k][0]}</b><p>${LABS[k][1]}</p><a href="${k}.html">Open the lab</a>` : '<b>Seven labs, one rack</b><p>Point at a piece of equipment to see what it does, then click to open its lab.</p>'; };
+  const show = k => { now.innerHTML = k ? `<b>${LABS[k][0]}</b><p>${LABS[k][1]}</p><a href="${k}.html">Open the lab</a>` : `<b>Seven labs, one rack</b><p>${window.rackFailed ? 'Pick a lab from the menu at the top.' : matchMedia('(hover: hover)').matches ? 'Point at a piece of equipment to see what it does, then click to open its lab.' : 'Tap a piece of equipment to see what it does. Tap it again to open its lab.'}</p>`; };
   addEventListener('rack', e => { if (e.detail || matchMedia('(hover: hover)').matches) show(e.detail); });
+  addEventListener('rackfail', () => { window.rackFailed = true; show(null); });
   show(null);
 })();
 
@@ -225,7 +229,7 @@
   let done = 0, stopped = false, busy = false, resumed = false, timer, paint;
   const state = n => done >= 5 ? ['live', 'Active'] : done >= n ? ['wait', n === 2 ? 'Created, disabled' : 'Created, suspended'] : ['', 'Not created'];
   const words = () => done >= 5 ? (resumed ? 'Done. It picked up at the Google account and didn’t create the first one twice.' : 'Done. Both accounts were checked before either one was turned on.')
-    : stopped ? 'The run stopped with Active Directory done and Google not. Nobody can sign in yet, and the journal shows where to pick up.'
+    : stopped ? 'The Active Directory account exists but is disabled. Creating the Google account failed. Resume from that step.'
     : busy ? 'Working…' : 'Run it once cleanly, then again with a failure partway through.';
   function go(failAt) {
     busy = true; stopped = false;
@@ -335,13 +339,13 @@
     const d = DEVICES[selected], p = state[selected];
     if (!p.on) return d[2];
     if (!p.link) return 'The port is enabled, but there’s no link. Check the cable, then the device at the other end.';
-    if (!live(state[UPLINK]) && isAp(selected)) return 'Wi-Fi is still broadcasting, but the uplink is down. Nothing past this switch is reachable.';
-    if (!live(state[UPLINK])) return `The uplink is down. This device can still reach others on ${VLANS[p.vlan][0]} on this switch, but not the servers or the internet.`;
     if (isAp(selected)) {
       const lost = [10, 20, 30].filter(t => !p.tags.includes(t)).map(t => VLANS[t][0]);
+      if (!live(state[UPLINK])) return `Wi-Fi is still broadcasting, but the uplink is down, so nothing past this switch is reachable.${lost.length ? ` ${lost.join(' and ')} Wi-Fi also has no VLAN on this trunk.` : ''}`;
       return lost.length ? `${lost.join(' and ')} Wi-Fi still broadcasts but has no network, because ${lost.length === 1 ? 'its VLAN isn’t' : 'their VLANs aren’t'} allowed on this trunk.` : 'A trunk. The access point is managed on untagged VLAN 99, and each Wi-Fi network has its own tagged VLAN.';
     }
     if (selected === UPLINK) return 'A trunk that carries every VLAN to the rest of the school. Shut it and see what still works.';
+    if (selected !== UPLINK && !live(state[UPLINK])) return `The uplink is down. This device can still reach others on ${VLANS[p.vlan][0]} on this switch, but not the servers or the internet.`;
     return p.vlan === d[1] ? `Working normally on the ${VLANS[p.vlan][0]} network.` : d[3];
   }
 

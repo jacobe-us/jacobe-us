@@ -41,7 +41,7 @@
     <article class="job" id="what-the-law-asks-for"><h3>What the law asks for</h3><div><p>Schools that take E-Rate discounts for internet access or internal connections must follow the Children’s Internet Protection Act. In short, it calls for:</p><ul><li>Blocking images that are obscene, child sexual abuse material or, for minors, harmful to minors</li><li>An internet safety policy, adopted after public notice and a meeting</li><li>Monitoring minors’ online activity</li><li>Teaching students about appropriate online behavior</li></ul><p>It doesn’t require blocking all social media or games. Those are the school’s choice, so write down who made it. This is a summary, not legal advice. <a href="https://www.usac.org/e-rate/applicant-process/starting-services/cipa/">See USAC’s CIPA requirements</a></p></div></article>
     <article class="job" id="order-matters"><h3>Order matters</h3><div><p>Most filters read rules from the top and stop at the first match. Keep the narrow exceptions above the broad blocks: one approved video, then the video category. When a site is blocked and shouldn’t be, look up which rule matched before you add another one.</p></div></article>
     <article class="job" id="what-each-kind-of-filter-can-see"><h3>What each kind of filter can see</h3><div><p>A network filter that can’t open encrypted traffic usually works from the site’s name. It can allow or block all of a video site, but not one video. A managed browser extension can see the full address without decrypting anything on the network. So can a network filter with HTTPS inspection.</p><p>HTTPS inspection needs a trusted certificate on every device, and some apps refuse to work with it. Leave out banking, health and similar sites.</p></div></article>
-    <article class="job" id="school-chromebooks-go-home"><h3>School Chromebooks go home</h3><div><p>A filter in the building stops at the building. An extension or agent on the device keeps the same rules at home. Check that students can’t remove it and can’t sign in with a personal account, or it does nothing.</p></div></article>
+    <article class="job" id="school-chromebooks-go-home"><h3>School Chromebooks go home</h3><div><p>A filter in the building stops at the building. An extension or agent on the device can keep checking at home. Decide which rules should still apply there, because a school-day schedule may not make sense at 7 pm. Check that students can’t remove it and can’t sign in with a personal account, or it does nothing.</p></div></article>
     <article class="job" id="handling-a-request-to-unblock"><h3>Handling a request to unblock</h3><div><ol><li>Get the exact address and who needs it</li><li>Find the rule that blocked it</li><li>Open the site yourself and look at the ads and links</li><li>Allow the smallest thing that works, for the smallest group</li><li>Set a date to review it</li></ol></div></article>
     <article class="job" id="alerts-need-a-person"><h3>Alerts need a person</h3><div><p>A filter can flag repeated attempts to reach a proxy, or something more serious. Decide before launch who gets each kind of alert, including on weekends. IT should make sure alerts arrive. Counselors and administrators should be the ones who act on them.</p></div></article>
   </div>
@@ -63,19 +63,19 @@ const fresh = () => ({
   grid: { k5: { edu: 'a', video: 'b', social: 'b', games: 'b', ai: 'b', proxy: 'b' }, ms: { edu: 'a', video: 'b', social: 'b', games: 'l', ai: 'b', proxy: 'b' }, staff: { edu: 'a', video: 'a', social: 'a', games: 'l', ai: 'a', proxy: 'b' } },
   frog: true, focus: false, mode: 'ext'
 });
-let S = fresh(), who = 'nora', when = 'class', site = 0, log = [];
+let S = fresh(), who = 'nora', when = 'class', place = 'school', site = 0, log = [];
 
 // Returns [allowed, steps]: the same order every time, stopping at the first match
 function decide() {
   const [url, cat] = SITES[site], group = PEOPLE[who][1], steps = [], full = S.mode !== 'domain', frog = url.includes('frog');
-  if (when === 'home' && S.mode !== 'ext') return [true, ['At home, the school’s network filter isn’t in the path. Nothing checks this visit.']];
+  if (place === 'home' && S.mode !== 'ext') return [true, ['At home, the school’s network filter isn’t in the path. Nothing checks this visit.']];
   steps.push(`Filter: ${SEES[S.mode][0].toLowerCase()}. It sees ${full ? url : url.split('/')[0]}.`);
   if (S.frog) {
     if (frog && full) return [true, [...steps, 'Exception: approved science video. Matched, so nothing below is checked.']];
     steps.push(`Exception: approved science video. ${frog ? 'Can’t match, because the filter sees only the site name.' : 'No match.'}`);
   }
   if (S.focus) {
-    const hit = when === 'class' && group !== 'staff' && cat !== 'edu';
+    const hit = when === 'class' && place === 'school' && group !== 'staff' && cat !== 'edu';
     steps.push(`Class focus: ${hit ? 'blocks everything but education.' : 'doesn’t apply here.'}`);
     if (hit) return [false, steps];
   }
@@ -94,12 +94,12 @@ lab('filter', () => {
     <div class="scroll"><table><tr><th>Category</th>${Object.values(GROUPS).map(g => `<th>${g}</th>`).join('')}</tr>
     ${Object.entries(CATS).map(([c, t]) => `<tr><td>${t}</td>${Object.keys(GROUPS).map(g => `<td><button class="btn small b-${S.grid[g][c]}" data-a="cell:${g}-${c}" aria-label="${t} for ${GROUPS[g]}: ${WORD[S.grid[g][c]]}">${WORD[S.grid[g][c]]}</button></td>`).join('')}</tr>`).join('')}</table></div>
   </div><div class="stack">
-    <div class="row"><label>Person <select data-a="who">${options(Object.entries(PEOPLE).map(([k, p]) => [k, p[0]]), who)}</select></label><label>Time <select data-a="when">${options([['class', 'In class'], ['lunch', 'Lunch'], ['home', 'At home']], when)}</select></label></div>
+    <div class="row"><label>Person <select data-a="who">${options(Object.entries(PEOPLE).map(([k, p]) => [k, p[0]]), who)}</select></label><label>Time <select data-a="when">${options([['class', 'In class'], ['lunch', 'Lunch'], ['after', 'After school']], when)}</select></label><label>Place <select data-a="place">${options([['school', 'At school'], ['home', 'At home']], place)}</select></label></div>
     <div class="row"><label>Site <select data-a="site">${options(SITES.map((s, i) => [i, s[0]]), site)}</select></label><button class="btn go" data-a="open">Open it</button></div>
     <div class="browser"><div class="url">https://${url}</div><div class="page${ok ? '' : ' no'}"><h3>${ok ? title : 'This site is blocked'}</h3><p>${ok ? 'The page loads normally.' : 'If you need it for class, ask your teacher to request a review.'}</p></div></div>
     <div class="msg"><p><span class="${ok ? 'ok' : 'bad'}">${ok ? 'Allowed' : 'Blocked'}.</span> How it was decided:</p><ol style="padding-left:1.2rem">${steps.map(t => `<li>${t}</li>`).join('')}</ol></div>
     ${tries > 2 ? `<p class="warn">Alert: ${PEOPLE[who][0]} has tried a proxy ${tries} times. Worth a conversation.</p>` : ''}
-    ${log.length ? `<h3>Browsing log</h3><div class="scroll"><table>${log.map(l => `<tr><td>${PEOPLE[l[0]][0]}</td><td>${l[1]}</td><td class="${l[2] ? 'ok' : 'bad'}">${l[2] ? 'Allowed' : 'Blocked'}</td></tr>`).join('')}</table></div>` : ''}
+    ${log.length ? `<h3>Browsing log</h3><div class="scroll"><table>${log.slice(0, 8).map(l => `<tr><td>${PEOPLE[l[0]][0]}</td><td>${l[1]}</td><td class="${l[2] ? 'ok' : 'bad'}">${l[2] ? 'Allowed' : 'Blocked'}</td></tr>`).join('')}</table></div>` : ''}
   </div></div>`;
 }, {
   cell: k => { const [g, c] = k.split('-'); S.grid[g][c] = { a: 'l', l: 'b', b: 'a' }[S.grid[g][c]]; return `${CATS[c]} for ${GROUPS[g]}: ${WORD[S.grid[g][c]]}.`; },
@@ -107,9 +107,10 @@ lab('filter', () => {
   mode: (_, e) => { S.mode = e.value; return preview(); },
   who: (_, e) => { who = e.value; return preview(); },
   when: (_, e) => { when = e.value; return preview(); },
+  place: (_, e) => { place = e.value; return preview(); },
   site: (_, e) => { site = +e.value; return preview(); },
-  open: () => { const ok = decide()[0]; log.unshift([who, SITES[site][0], ok, SITES[site][1]]); log = log.slice(0, 8); return ok ? 'Allowed.' : 'Blocked.'; },
-  reset: () => { S = fresh(); who = 'nora'; when = 'class'; site = 0; log = []; return 'Reset.'; }
+  open: () => { const ok = decide()[0]; log.unshift([who, SITES[site][0], ok, SITES[site][1]]); return ok ? 'Allowed.' : 'Blocked.'; },
+  reset: () => { S = fresh(); who = 'nora'; when = 'class'; place = 'school'; site = 0; log = []; return 'Reset.'; }
 });
 </script>
 </body>

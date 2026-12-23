@@ -24,7 +24,7 @@
 <main>
 <div class="labs">
   <section>
-    <h2 id="run-the-domain">Run the domain</h2>
+    <h2 id="manage-users-and-trace-policy">Manage users and trace policy</h2>
     <p class="lead">Try this: select the Office OU, then choose Block inheritance. The staff drive and printer policies stop applying to the office manager. Now go to Staff and enforce the drive policy, and it comes back.</p>
     <div class="win" id="ad"></div>
   </section>
@@ -37,7 +37,7 @@
 Get-GPInheritance -Target "OU=Office,OU=Staff,DC=school,DC=example"
 gpupdate /force
 gpresult /h after.html</pre></div></article>
-    <article class="job" id="an-ou-is-for-policy-a-group-is-for-access"><h3>An OU is for policy, a group is for access</h3><div><p>A user sits in exactly one OU, and that decides which policies and delegated admins they get. Groups decide what they can open, and a user can be in many. Building OUs around file permissions leads to a mess.</p></div></article>
+    <article class="job" id="an-ou-is-for-policy-a-group-is-for-access"><h3>An OU is for policy, a group is for access</h3><div><p>A user sits in exactly one OU, and that decides which policies and delegated admins they get. Groups decide what they can open, and a user can be in many. Building OUs around file permissions leads to a mess. Groups can also narrow who a policy applies to, through security filtering.</p></div></article>
     <article class="job" id="when-someone-leaves"><h3>When someone leaves</h3><div><ol><li>Disable the account and reset the password</li><li>End cloud sessions in Microsoft 365 and Google, which outlive the AD account</li><li>Remove group memberships, after recording them</li><li>Move it to a Disabled Users OU</li><li>Transfer files and mail, once the right person approves</li><li>Remove licenses and any app access that doesn’t follow AD</li><li>Delete after the agreed wait, not the same day</li></ol><p>With the AD Recycle Bin on, a deleted user can come back with their groups. Turn it on before you need it.</p></div></article>
     <article class="job" id="lockouts"><h3>Lockouts</h3><div><p>A repeat lockout is usually an old password saved somewhere: a phone, a mapped drive or a scheduled task. Event ID 4740 on the domain controller that holds the PDC emulator role is a good place to start, because it often names the computer. If that field is blank or points to a server, follow the failed sign-ins (4625, 4771 and 4776) back to the source. Fix that before you unlock the account again.</p></div></article>
     <article class="job" id="the-real-scripts"><h3>The real scripts</h3><div><p>The same ideas, applied to creating accounts in Active Directory and Google together, and to a set of 16 documented policies.</p><a href="https://github.com/jacobe-us/hybrid-school-user-provisioning-template">See the provisioning script</a><br><a href="https://github.com/jacobe-us/k12-gpo-baseline">See the Group Policy baseline</a></div></article>
@@ -123,10 +123,11 @@ lab('ad', () => {
     const name = document.getElementById('new').value.trim().replace(/[^\p{L}\p{N} '-]/gu, '');
     if (!name.includes(' ')) return note = 'Enter a first and last name.';
     const w = name.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, '').split(/\s+/), base = w[0][0] + w.at(-1);
+    if (name.split(/\s+/).some(w => !/\p{L}/u.test(w))) return note = 'Each name needs at least one letter.';
     if (S.users.some(u => u.ou === ou && u.name.toLowerCase() === name.toLowerCase())) return note = `There’s already a ${esc(name)} in this OU. Two objects in one OU can’t share a name, even with different usernames. Add a middle initial.`;
     const short = base.slice(0, 20); // the older logon name allows 20 characters
     let id = short, n = 2;
-    while (S.users.some(u => u.id === id)) id = short.slice(0, 18) + n++;
+    while (S.users.some(u => u.id === id)) { id = short.slice(0, 20 - String(n).length) + n; n++; }
     S.users.push({ name, id, ou, on: false });
     user = id;
     cmd = `New-ADUser -Name "${name}" -SamAccountName ${id} -Path "${dn(ou)}"`;
@@ -140,7 +141,10 @@ lab('ad', () => {
   },
   pw: () => { const u = U(); u.pw = 1; cmd = `Set-ADAccountPassword -Identity ${u.id} -Reset; Set-ADUser ${u.id} -ChangePasswordAtLogon $true`; return note = 'Password reset. The real command asks for the new password as a secure prompt. They choose their own at next sign-in.'; },
   unlock: () => { const u = U(); u.locked = false; cmd = `Unlock-ADAccount -Identity ${u.id}`; return note = 'Unlocked. Now find what caused it, or it will lock again.'; },
-  move: (_, e) => { const u = U(), from = dn(u.ou); u.ou = e.value; ou = e.value; cmd = `Move-ADObject -Identity "CN=${u.name},${from}" -TargetPath "${dn(ou)}"`; return note = `Moved to ${S.ous[ou].name}. Policies follow the OU, so the list below may have changed.`; },
+  move: (_, e) => {
+    const u = U(), from = dn(u.ou);
+    if (S.users.some(x => x !== u && x.ou === e.value && x.name.toLowerCase() === u.name.toLowerCase())) { cmd = ''; return note = `Not moved. ${S.ous[e.value].name} already has a ${esc(u.name)}, and two objects in one OU can’t share a name.`; }
+    u.ou = e.value; ou = e.value; cmd = `Move-ADObject -Identity "CN=${u.name},${from}" -TargetPath "${dn(ou)}"`; return note = `Moved to ${S.ous[ou].name}. Policies follow the OU, so the list below may have changed.`; },
   link: () => { const g = document.getElementById('pick').value; S.ous[ou].links.push({ g }); cmd = `New-GPLink -Name "${g}" -Target "${dn(ou)}"`; note = ''; return `${g} linked.`; },
   unlink: g => { S.ous[ou].links = S.ous[ou].links.filter(l => l.g !== g); cmd = `Remove-GPLink -Name "${g}" -Target "${dn(ou)}"`; note = ''; return `${g} unlinked.`; },
   enf: g => { const l = S.ous[ou].links.find(l => l.g === g); l.enf = !l.enf; cmd = `Set-GPLink -Name "${g}" -Target "${dn(ou)}" -Enforced ${l.enf ? 'Yes' : 'No'}`; note = ''; return `${g} ${l.enf ? 'enforced' : 'not enforced'}.`; },
