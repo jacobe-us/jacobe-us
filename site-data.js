@@ -276,6 +276,7 @@ const SEARCH = [
  ["Résumé", "resume cv download pdf experience", "Jacob-Engel-Resume.pdf", "Work"],
  ["Email Jacob", "contact hire message jacobengel320@gmail.com", "mailto:jacobengel320@gmail.com", "Work"],
  ["Account provisioning case study", "Active Directory and Google Workspace PowerShell GAM script. 90 seconds instead of 5 to 7 minutes. Recovery journal, results, limits. 200 manual accounts, 10 people so far.", "provisioning.html", "Project"],
+ ["Microsoft Entra password writeback", "Entra Connect Sync Azure AD Active Directory hybrid identity SSPR self-service password reset password change remote board members Microsoft 365 A3 security group SMS Authenticator case study", "entra-writeback.html", "Project"],
  ["Print monitoring case study", "Zabbix SNMP Python Ubuntu copier printer toner levels page counts meter daily email report", "print-monitoring.html", "Project"],
  ["VoIP inventory and targeted PoE recovery", "networking UniFi VoIP desk phones MAC address switch port PoE VLAN power cycle restart outage case study", "phone-inventory.html", "Project"],
  ["Windows security baseline", "A set of 16 documented Group Policy Objects covering disk encryption, local admin passwords, Defender, security auditing and limits on privileged accounts. Each page gives the recommended OU, the settings and the steps to verify them. Group Policy, Windows LAPS, BitLocker, Defender", "index.html#windows-security-baseline", "Project"],

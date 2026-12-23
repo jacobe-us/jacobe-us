@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Microsoft Entra password writeback | Jacob Engel</title>
+<meta name="description" content="How I configured Microsoft Entra Connect password writeback for off-site school board members and tested the change against on-premises Active Directory.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..150,400..900&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<style>
+  .case { padding: clamp(2rem, 6vh, 4.5rem) var(--pad) clamp(3rem, 7vw, 6rem); }
+  .case { background: var(--pale); color: var(--ink); } .case :focus-visible { outline-color: var(--blue); }
+  .case h1 { font-size: clamp(2.3rem, 7vw, 7rem); font-weight: 900; font-stretch: 125%; line-height: .92; letter-spacing: -.045em; max-width: 14ch; }
+  .case > p { margin-top: 1.5rem; max-width: 58ch; font-size: clamp(1.125rem, 1.5vw, 1.3rem); line-height: 1.5; }
+  .case h1 { overflow-wrap: anywhere; font-size: clamp(1.85rem, 6vw, 6rem); line-height: 1.05; max-width: 19ch; }
+  .facts { background: var(--ink); padding: clamp(2.5rem, 5vw, 4rem) var(--pad); display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem clamp(1.5rem, 4vw, 4rem); }
+  .facts b { display: block; font: 900 clamp(2.6rem, 6vw, 5.5rem)/1 "Anybody", system-ui, sans-serif; font-stretch: 120%; letter-spacing: -.04em; }
+  .job b { font-weight: 600; } .job li + li { margin-top: .6rem; }
+  @media (max-width: 700px) { .facts { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<script src="site-data.js"></script>
+<script src="site.js"></script>
+<header class="case">
+  <h1>Changing a school password from home</h1>
+  <p>Board members rarely came to school, but our password process required a trip to campus. I configured Microsoft Entra Connect password writeback so they could change their password remotely and use it on the school network.</p>
+</header>
+<main>
+<section class="facts" aria-label="Rollout so far">
+  <p><b>2</b>board members enrolled in the pilot</p>
+  <p><b>1</b>board member confirmed a remote password change</p>
+  <p><b>$0</b>in additional license purchases</p>
+</section>
+<section class="work">
+  <h2>Microsoft Entra password writeback</h2>
+  <div class="jobs">
+    <article class="job" id="the-problem"><h3>Why a temporary password fell short</h3><div>
+      <p>IT could issue a temporary password, but under our existing process the user still had to come on-site to replace it. For a board member who rarely visited, that last step was the problem.</p>
+      <p>I inherited a working Microsoft Entra Connect Sync deployment. Board members already used the same credentials for Microsoft 365 and on-premises Active Directory. I chose to extend that setup so a password changed in the cloud could be written back to Active Directory.</p>
+    </div></article>
+    <article class="job" id="scope"><h3>Who could use self-service reset</h3><div>
+      <p>I created a security group for approved users and scoped Microsoft Entra self-service password reset (SSPR) to that group. I started with one board member and later added a second. For reset verification, users could choose either SMS or Microsoft Authenticator.</p>
+      <p>I initially expected the school’s A1 licenses to cover writeback. After checking the licensing requirements, I assigned available A3 licenses to both board members and enabled password writeback in the Entra Connect wizard.</p>
+    </div></article>
+    <article class="job" id="troubleshooting"><h3>Why the first test failed</h3><div>
+      <p>I tested with a dedicated account before asking a board member to try it. The first password change failed. I initially suspected a missing Entra Connect setting, then found that <b>User cannot change password</b> was selected on the individual Active Directory account.</p>
+      <p>I cleared that restriction on the test account and repeated the change. It worked without changing permissions across the organizational unit.</p>
+    </div></article>
+    <article class="job" id="validation"><h3>What I verified</h3><div>
+      <ul>
+        <li><b>Password change.</b> While signed in to Microsoft with the test account, I changed its known password.</li>
+        <li><b>Writeback.</b> I used the new password to sign in on a domain-joined Windows computer and confirmed it worked against on-premises Active Directory.</li>
+        <li><b>Group scope.</b> I confirmed that an account outside the selected group could not use self-service password reset.</li>
+      </ul>
+      <p>The signed-in change and the forgotten-password reset are separate workflows. I haven’t tested the full forgotten-password recovery process yet.</p>
+    </div></article>
+    <article class="job" id="rollout"><h3>What changed for board members</h3><div>
+      <p>One board member changed their password remotely without a trip to school. I’m still arranging validation with the second. Neither has requested follow-up help with password changes so far.</p>
+    </div></article>
+    <article class="job" id="rollback"><h3>Rollback and next steps</h3><div>
+      <p>My first rollback option was to remove an individual from the SSPR group. For a broader problem with writeback, I planned to disable it in Entra Connect after checking who else would be affected.</p>
+      <p>Next I’ll confirm the second user’s experience, test forgotten-password recovery with a dedicated account, and document the administrative steps and user instructions.</p>
+    </div></article>
+  </div>
+  <p class="lead"><a href="index.html#projects">Back to projects</a></p>
+</section>
+</main>
+<footer><span>Jacob Engel, Minnesota</span><a href="mailto:jacobengel320@gmail.com">jacobengel320@gmail.com</a><a href="Jacob-Engel-Resume.pdf">Résumé</a><a href="https://www.linkedin.com/in/jacob-engel-system-administration/">LinkedIn</a><a href="https://github.com/jacobe-us">github.com/jacobe-us</a></footer>
+</body>
+</html>
