@@ -143,7 +143,7 @@
     <h1>Jacob<br>Engel</h1>
     <p class="role">IT field technician, systems and network administration</p>
     <p class="intro">I work for a managed IT provider that supports Minnesota charter schools. My work covers Active Directory, Google Workspace, networks and devices, and I use PowerShell to automate administrative tasks that repeat across schools.</p>
-    <p class="proof"><a href="#provisioning">See how I provision accounts in Active Directory and Google</a></p>
+    <p class="proof"><a href="provisioning.html">How I cut account setup from minutes to 90 seconds</a></p>
     <div class="now" id="now"></div>
   </div>
   <div class="stage"><img src="img/rack.webp" alt="An equipment rack holding a switch, servers, a laptop and a row of iPads"><canvas id="rack" aria-hidden="true"></canvas></div>
@@ -155,16 +155,16 @@
   <div class="feature-in">
     <div>
       <p>Before the script, more than 200 accounts were created manually in Active Directory and Google Workspace, at 5 to 7 minutes each. For 200 accounts, that’s roughly 17 to 23 hours, before group memberships and licenses.</p>
-      <p>I designed a PowerShell workflow to replace that. It’s early: 10 accounts created at one school so far, with no failed runs.</p>
+      <p>I designed a PowerShell workflow that creates both accounts in about 90 seconds, groups and licenses included. It’s early: 10 people set up at one school so far, with no failed runs and nothing fixed by hand.</p>
       <h3>What I decided, and why</h3>
       <ul>
         <li><b>Check both before enabling either.</b> New accounts stay disabled in Active Directory and suspended in Google until both are verified.</li>
         <li><b>Record completed steps.</b> A journal lets an administrator resume an interrupted run instead of starting over.</li>
         <li><b>Preview first.</b> A test mode shows the plan before anything changes.</li>
       </ul>
-      <a class="cta" href="https://github.com/jacobe-us/hybrid-school-user-provisioning-template">See the script on GitHub</a>
+      <a class="cta" href="provisioning.html">Read the case study</a>
     </div>
-    <div><p class="note">An illustration of how an interrupted run is meant to work. It isn’t connected to the real script.</p><div class="run" id="run"></div></div>
+    <div><p class="note">An illustration of how an interrupted run is designed to work. I haven’t tested recovery on the real script yet.</p><div class="run" id="run"></div></div>
   </div>
 </section>
 

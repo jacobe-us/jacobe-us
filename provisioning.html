@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Account provisioning case study | Jacob Engel</title>
+<meta name="description" content="How I cut account creation in Active Directory and Google Workspace from 5 to 7 minutes to about 90 seconds, and what isn’t proven yet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..150,400..900&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<style>
+  .case { padding: clamp(2rem, 6vh, 4.5rem) var(--pad) clamp(3rem, 7vw, 6rem); }
+  .case h1 { font-size: clamp(2.3rem, 7vw, 7rem); font-weight: 900; font-stretch: 125%; line-height: .92; letter-spacing: -.045em; max-width: 14ch; }
+  .case > p { margin-top: 1.5rem; max-width: 58ch; font-size: clamp(1.125rem, 1.5vw, 1.3rem); line-height: 1.5; }
+  .bars { margin-top: clamp(2.5rem, 5vw, 4rem); display: grid; gap: 1.4rem; }
+  .bars b { display: block; font: 800 clamp(1.5rem, 3vw, 2.6rem)/1.1 "Anybody", system-ui, sans-serif; font-stretch: 115%; }
+  .track { height: clamp(2.2rem, 5vw, 4rem); border-radius: 8px; margin-top: .5rem; background: #fff; }
+  .track.was { width: 100%; background: linear-gradient(90deg, #8fa4ff 71.4%, #5468f0 71.4%); } .track.now { width: 21.4%; }
+  .bars p { font-size: 1rem; margin-top: .5rem; max-width: 70ch; }
+  .facts { background: var(--ink); padding: clamp(2.5rem, 5vw, 4rem) var(--pad); display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem clamp(1.5rem, 4vw, 4rem); }
+  .facts b { display: block; font: 900 clamp(2.6rem, 6vw, 5.5rem)/1 "Anybody", system-ui, sans-serif; font-stretch: 120%; letter-spacing: -.04em; }
+  .job b { font-weight: 600; } .job li + li { margin-top: .6rem; }
+  @media (max-width: 700px) { .facts { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<script src="site-data.js"></script>
+<script src="site.js"></script>
+<header class="case">
+  <h1>One new person, two accounts, 90 seconds</h1>
+  <p>I designed a PowerShell workflow that creates a person’s Active Directory and Google Workspace accounts together, with groups and licenses, checks both, then turns them on.</p>
+  <div class="bars">
+    <div><b>By hand: 5 to 7 minutes</b><div class="track was"></div></div>
+    <div><b>With the script: about 90 seconds</b><div class="track now"></div></div>
+    <p>The 90 seconds includes group memberships and licenses. The manual time doesn’t, so the real difference is larger than this.</p>
+  </div>
+</header>
+<main>
+<section class="facts" aria-label="Results so far">
+  <p><b>10</b>people set up at one school, each with both accounts</p>
+  <p><b>0</b>failed runs</p>
+  <p><b>0</b>accounts that needed fixing by hand afterward</p>
+</section>
+<section class="work">
+  <h2>How it works, and where it stands</h2>
+  <div class="jobs">
+    <article class="job" id="the-problem"><h3>The problem</h3><div><p>A new person at this school needs an account in Active Directory and another in Google Workspace, with matching details, the right groups and the right licenses. More than 200 accounts were created by hand, at 5 to 7 minutes each before groups and licenses.</p><p>The time wasn’t the only cost. If one system works and the other fails, someone has to notice, and work out what’s left to do.</p></div></article>
+    <article class="job" id="how-a-run-works"><h3>How a run works</h3><div><ol><li>Preview the plan in test mode. Nothing is changed.</li><li>Check the username and find the required groups.</li><li>Create the Active Directory account, disabled.</li><li>Create the Google account, suspended.</li><li>Verify both accounts.</li><li>Turn both on.</li></ol><p>A real run needs the administrator to confirm it first. Each finished step is written to a journal on that computer.</p></div></article>
+    <article class="job" id="what-i-decided"><h3>What I decided, and why</h3><div><p><b>Check both before enabling either.</b> A half-finished account that can sign in is worse than one that can’t. So both stay off until both are verified.</p><p><b>Record completed steps.</b> After a failure, the first question is where it stopped. The journal is there to answer that, so nobody starts over and creates a duplicate.</p><p><b>Preview first.</b> The person running it sees the plan before any change is made.</p></div></article>
+    <article class="job" id="what-isnt-proven"><h3>What isn’t proven yet</h3><div><ul><li><b>Recovery.</b> No real run has failed, and I haven’t tested stopping one partway and resuming it. The script is built for that, but I can’t claim it works in practice until I’ve tested it.</li><li><b>Scale.</b> Ten people at one school is a small sample.</li><li><b>Two administrators at once.</b> The script’s lock covers only one Windows profile, so two people could still work on the same account.</li></ul></div></article>
+    <article class="job" id="what-comes-next"><h3>What comes next</h3><div><p>Before more schools use it, I plan to stop runs on purpose in a test OU: after the Active Directory account is created, after the Google account is created, and between turning on the first and the second. For each one, I’ll record what I expected, what happened and whether the resume created anything twice.</p></div></article>
+  </div>
+  <p class="lead"><a href="https://github.com/jacobe-us/hybrid-school-user-provisioning-template">Read the code, recovery guide and test matrix on GitHub</a></p>
+</section>
+</main>
+<footer><span>Jacob Engel, Minnesota</span><a href="https://www.linkedin.com/in/jacob-engel-system-administration/">LinkedIn</a><a href="https://github.com/jacobe-us">github.com/jacobe-us</a></footer>
+</body>
+</html>
