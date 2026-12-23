@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Phone inventory case study | Jacob Engel</title>
-<meta name="description" content="How I matched 75 school desk phones to their network switch ports, so I know which switch to restart when phones don’t come back after an outage.">
+<title>VoIP inventory and targeted PoE recovery | Jacob Engel</title>
+<meta name="description" content="How I mapped school desk phones to UniFi switch ports to restore individual phones by cycling Power over Ethernet (PoE).">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..150,400..900&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
@@ -34,8 +34,8 @@
 <script src="site-data.js"></script>
 <script src="site.js"></script>
 <header class="case">
-  <h1>75 phones, and where each one plugs in</h1>
-  <p>After a brief internet outage, some of our older desk phones struggle to come back online. Now I can look up which switch a phone is connected to and restart the right one.</p>
+  <h1>VoIP inventory and targeted PoE recovery</h1>
+  <p>After a brief internet outage, some of our older desk phones struggle to come back online. I can now look up the exact switch port powering an affected phone and remotely cycle Power over Ethernet (PoE) on that port. The other ports stay online.</p>
   <div class="find" id="find"></div>
 </header>
 <main>
@@ -47,9 +47,9 @@
 <section class="work">
   <h2>Why I needed it, and what’s left</h2>
   <div class="jobs">
-    <article class="job" id="the-problem"><h3>The problem</h3><div><p>Our internet provider occasionally has short interruptions. When service returns, some older phones don’t. They get their power from the network switch, so restarting that switch restarts the phones connected to it.</p><p>First, I need to know which switch. The phone system knows each phone’s extension and user. The network console knows its switch and port. Nothing connected the two.</p></div></article>
+    <article class="job" id="the-problem"><h3>The problem</h3><div><p>Our internet provider occasionally has short interruptions. When service returns, some older phones don’t. Each phone draws power from its switch port. Turning PoE off and back on for that port restarts the phone.</p><p>First, I need to identify the switch and the exact port. The phone system knows each phone’s extension and user. The network console knows its switch and port. Nothing connected the two.</p></div></article>
     <article class="job" id="how-it-works"><h3>How the list was made</h3><div><ol><li>Get the hardware (MAC) address, extension and user for every phone from the phone system.</li><li>Look for each address among the 441 devices in UniFi, the network console.</li><li>Record the IP address, switch, port and VLAN for each match.</li><li>Rename the phones in UniFi to one format, with the extension and the person’s name.</li><li>Flag anything that didn’t match or looked wrong.</li></ol><p>I set the naming format and decided which system to trust when names disagreed. An AI assistant did the matching and renaming in the browser, and checked each new name.</p></div></article>
-    <article class="job" id="what-changed"><h3>What changed</h3><div><p>I use the list to find the right switch to restart. My coworkers sometimes use it for reference too.</p></div></article>
+    <article class="job" id="what-changed"><h3>What changed</h3><div><p>I use the list to find the affected phone’s port in UniFi and cycle PoE on that port alone. My coworkers sometimes use it for reference too.</p></div></article>
     <article class="job" id="whats-left"><h3>What’s left</h3><div><p>The list also showed me 12 phones I still need to look into:</p><ul><li><b>5 weren’t in UniFi at all.</b> They’re in the phone system, but the network has no record of them.</li><li><b>5 have no switch port listed.</b> They may be connected through a small switch that UniFi doesn’t manage.</li><li><b>2 have network details that disagree.</b> Their IP address belongs to a different VLAN than the one UniFi shows.</li></ul></div></article>
   </div>
 </section>
@@ -64,10 +64,10 @@
     ['1412', 'Kitchen', 'Upstairs switch', 21], ['1420', 'Art room', 'Upstairs switch', 9], ['1431', 'Counselor', 'Upstairs switch', 14]
   ];
   const box = document.getElementById('find');
-  box.innerHTML = `<h2>Which switch do I restart?</h2><label for="phone">Pick a phone that didn’t come back</label><select id="phone">${P.map((p, i) => `<option value="${i}">${p[0]} ${p[1]}</option>`).join('')}</select><div aria-live="polite" id="where"></div><small>A sample with made-up phones and switches.</small>`;
+  box.innerHTML = `<h2>Which port powers this phone?</h2><label for="phone">Pick a phone that didn’t come back</label><select id="phone">${P.map((p, i) => `<option value="${i}">${p[0]} ${p[1]}</option>`).join('')}</select><div aria-live="polite" id="where"></div><small>A sample with made-up phones and switches.</small>`;
   const draw = () => {
-    const p = P[box.querySelector('select').value], also = P.filter(q => q[2] === p[2] && q !== p).map(q => q[1]);
-    box.querySelector('#where').innerHTML = `<dl><div><dt>Switch</dt><dd>${p[2]}</dd></div><div><dt>Port</dt><dd>${p[3]}</dd></div><div><dt>Network</dt><dd>Phone VLAN</dd></div></dl><p class="say">Restarting ${p[2]} also restarts ${also.length > 1 ? 'these phones' : 'this phone'}: ${also.join(' and ')}. Anything else connected to it drops off the network until it’s back.</p>`;
+    const p = P[box.querySelector('select').value];
+    box.querySelector('#where').innerHTML = `<dl><div><dt>Switch</dt><dd>${p[2]}</dd></div><div><dt>Port</dt><dd>${p[3]}</dd></div><div><dt>Network</dt><dd>Phone VLAN</dd></div></dl><p class="say">Cycle PoE on port ${p[3]} of ${p[2]} to restart the ${p[1]} phone. The other ports stay online.</p>`;
   };
   box.querySelector('select').addEventListener('change', draw); draw();
 })();
