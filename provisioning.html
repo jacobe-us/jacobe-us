@@ -11,12 +11,13 @@
 <link rel="stylesheet" href="site.css">
 <style>
   .case { padding: clamp(2rem, 6vh, 4.5rem) var(--pad) clamp(3rem, 7vw, 6rem); }
+  .case { background: var(--pale); color: var(--ink); } .case :focus-visible { outline-color: var(--blue); }
   .case h1 { font-size: clamp(2.3rem, 7vw, 7rem); font-weight: 900; font-stretch: 125%; line-height: .92; letter-spacing: -.045em; max-width: 14ch; }
   .case > p { margin-top: 1.5rem; max-width: 58ch; font-size: clamp(1.125rem, 1.5vw, 1.3rem); line-height: 1.5; }
   .bars { margin-top: clamp(2.5rem, 5vw, 4rem); display: grid; gap: 1.4rem; }
   .bars b { display: block; font: 800 clamp(1.5rem, 3vw, 2.6rem)/1.1 "Anybody", system-ui, sans-serif; font-stretch: 115%; }
-  .track { height: clamp(2.2rem, 5vw, 4rem); border-radius: 8px; margin-top: .5rem; background: #fff; }
-  .track.was { width: 100%; background: linear-gradient(90deg, #8fa4ff 71.4%, #5468f0 71.4%); } .track.now { width: 21.4%; }
+  .track { height: clamp(2.2rem, 5vw, 4rem); border-radius: 8px; margin-top: .5rem; background: var(--blue); }
+  .track.was { width: 100%; background: linear-gradient(90deg, #aab4ec 71.4%, #cdd4f7 71.4%); } .track.now { width: 21.4%; }
   .bars p { font-size: 1rem; margin-top: .5rem; max-width: 70ch; }
   .facts { background: var(--ink); padding: clamp(2.5rem, 5vw, 4rem) var(--pad); display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem clamp(1.5rem, 4vw, 4rem); }
   .facts b { display: block; font: 900 clamp(2.6rem, 6vw, 5.5rem)/1 "Anybody", system-ui, sans-serif; font-stretch: 120%; letter-spacing: -.04em; }
