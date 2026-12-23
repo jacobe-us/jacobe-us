@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phone inventory case study | Jacob Engel</title>
+<meta name="description" content="How I matched 75 school desk phones to their network switch ports, so I know which switch to restart when phones don’t come back after an outage.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..150,400..900&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<style>
+  .case { padding: clamp(2rem, 6vh, 4.5rem) var(--pad) clamp(3rem, 7vw, 6rem); }
+  .case { background: var(--pale); color: var(--ink); } .case :focus-visible { outline-color: var(--blue); }
+  .case h1 { font-size: clamp(2.3rem, 7vw, 7rem); font-weight: 900; font-stretch: 125%; line-height: .92; letter-spacing: -.045em; max-width: 14ch; }
+  .case > p { margin-top: 1.5rem; max-width: 58ch; font-size: clamp(1.125rem, 1.5vw, 1.3rem); line-height: 1.5; }
+  .case h1 { max-width: 13ch; }
+  .facts { background: var(--ink); padding: clamp(2.5rem, 5vw, 4rem) var(--pad); display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem clamp(1.5rem, 4vw, 4rem); }
+  .facts b { display: block; font: 900 clamp(2.6rem, 6vw, 5.5rem)/1 "Anybody", system-ui, sans-serif; font-stretch: 120%; letter-spacing: -.04em; }
+  .job b { font-weight: 600; } .job li + li { margin-top: .6rem; }
+  .case h1 { max-width: 15ch; }
+  .find { margin-top: clamp(2rem, 5vw, 3.5rem); background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: clamp(1.1rem, 2.5vw, 2rem); max-width: 68rem; }
+  .find h2 { font: 800 clamp(1.35rem, 2.4vw, 2rem)/1.1 "Anybody", system-ui, sans-serif; font-stretch: 112%; }
+  .find label { display: block; font-weight: 600; margin: 1.1rem 0 .4rem; }
+  .find select { font-size: 1.125rem; padding: .7rem .9rem; border: 2px solid var(--ink); border-radius: 6px; background: #fff; color: var(--ink); width: 100%; max-width: 26rem; }
+  .find dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem 2rem; margin-top: 1.5rem; }
+  .find dt { font-size: 1rem; } .find dd { margin: 0; font: 800 clamp(1.2rem, 2.2vw, 1.8rem)/1.15 "Anybody", system-ui, sans-serif; font-stretch: 110%; overflow-wrap: anywhere; }
+  .find .say { margin-top: 1.25rem; min-height: 3.2em; }
+  .find small { display: block; font-size: .95rem; margin-top: 1rem; }
+  @media (max-width: 700px) { .facts { grid-template-columns: 1fr; } .find dl { grid-template-columns: 1fr; gap: .8rem; } .find .say { min-height: 6.4em; } }
+</style>
+</head>
+<body>
+<script src="site-data.js"></script>
+<script src="site.js"></script>
+<header class="case">
+  <h1>75 phones, and where each one plugs in</h1>
+  <p>After a brief internet outage, some of our older desk phones struggle to come back online. Now I can look up which switch a phone is connected to and restart the right one.</p>
+  <div class="find" id="find"></div>
+</header>
+<main>
+<section class="facts" aria-label="Results">
+  <p><b>75</b>phones listed in the school’s phone system</p>
+  <p><b>65</b>matched to an exact switch and port</p>
+  <p><b>58</b>renamed to one format in the network console</p>
+</section>
+<section class="work">
+  <h2>Why I needed it, and what’s left</h2>
+  <div class="jobs">
+    <article class="job" id="the-problem"><h3>The problem</h3><div><p>Our internet provider occasionally has short interruptions. When service returns, some older phones don’t. They get their power from the network switch, so restarting that switch restarts the phones connected to it.</p><p>First, I need to know which switch. The phone system knows each phone’s extension and user. The network console knows its switch and port. Nothing connected the two.</p></div></article>
+    <article class="job" id="how-it-works"><h3>How the list was made</h3><div><ol><li>Get the hardware (MAC) address, extension and user for every phone from the phone system.</li><li>Look for each address among the 441 devices in UniFi, the network console.</li><li>Record the IP address, switch, port and VLAN for each match.</li><li>Rename the phones in UniFi to one format, with the extension and the person’s name.</li><li>Flag anything that didn’t match or looked wrong.</li></ol><p>I set the naming format and decided which system to trust when names disagreed. An AI assistant did the matching and renaming in the browser, and checked each new name.</p></div></article>
+    <article class="job" id="what-changed"><h3>What changed</h3><div><p>I use the list to find the right switch to restart. My coworkers sometimes use it for reference too.</p></div></article>
+    <article class="job" id="whats-left"><h3>What’s left</h3><div><p>The list also showed me 12 phones I still need to look into:</p><ul><li><b>5 weren’t in UniFi at all.</b> They’re in the phone system, but the network has no record of them.</li><li><b>5 have no switch port listed.</b> They may be connected through a small switch that UniFi doesn’t manage.</li><li><b>2 have network details that disagree.</b> Their IP address belongs to a different VLAN than the one UniFi shows.</li></ul></div></article>
+  </div>
+</section>
+</main>
+<footer><span>Jacob Engel, Minnesota</span><a href="mailto:jacobengel320@gmail.com">jacobengel320@gmail.com</a><a href="Jacob-Engel-Resume.pdf">Résumé</a><a href="https://www.linkedin.com/in/jacob-engel-system-administration/">LinkedIn</a><a href="https://github.com/jacobe-us">github.com/jacobe-us</a></footer>
+<script>
+(() => {
+  // Made-up phones, switches and ports.
+  const P = [
+    ['1101', 'Front desk', 'Main switch 1', 4], ['1102', 'Nurse', 'Main switch 1', 7], ['1204', 'Library', 'Main switch 2', 12],
+    ['1210', 'Music room', 'Main switch 2', 18], ['1305', 'Gym office', 'Gym switch', 3], ['1306', 'Coach', 'Gym switch', 5],
+    ['1412', 'Kitchen', 'Upstairs switch', 21], ['1420', 'Art room', 'Upstairs switch', 9], ['1431', 'Counselor', 'Upstairs switch', 14]
+  ];
+  const box = document.getElementById('find');
+  box.innerHTML = `<h2>Which switch do I restart?</h2><label for="phone">Pick a phone that didn’t come back</label><select id="phone">${P.map((p, i) => `<option value="${i}">${p[0]} ${p[1]}</option>`).join('')}</select><div aria-live="polite" id="where"></div><small>A sample with made-up phones and switches.</small>`;
+  const draw = () => {
+    const p = P[box.querySelector('select').value], also = P.filter(q => q[2] === p[2] && q !== p).map(q => q[1]);
+    box.querySelector('#where').innerHTML = `<dl><div><dt>Switch</dt><dd>${p[2]}</dd></div><div><dt>Port</dt><dd>${p[3]}</dd></div><div><dt>Network</dt><dd>Phone VLAN</dd></div></dl><p class="say">Restarting ${p[2]} also restarts ${also.length > 1 ? 'these phones' : 'this phone'}: ${also.join(' and ')}. Anything else connected to it drops off the network until it’s back.</p>`;
+  };
+  box.querySelector('select').addEventListener('change', draw); draw();
+})();
+</script>
+</body>
+</html>
