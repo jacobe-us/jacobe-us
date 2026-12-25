@@ -8,31 +8,25 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..150,400..900&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css">
-<style>
-  .case { padding: clamp(2rem, 6vh, 4.5rem) var(--pad) clamp(3rem, 7vw, 6rem); }
-  .case { background: var(--pale); color: var(--ink); } .case :focus-visible { outline-color: var(--blue); }
-  .case h1 { font-size: clamp(2.3rem, 7vw, 7rem); font-weight: 900; font-stretch: 125%; line-height: .92; letter-spacing: -.045em; max-width: 14ch; }
-  .case > p { margin-top: 1.5rem; max-width: 58ch; font-size: clamp(1.125rem, 1.5vw, 1.3rem); line-height: 1.5; }
-  .case h1 { overflow-wrap: anywhere; font-size: clamp(1.85rem, 6vw, 6rem); line-height: 1.05; max-width: 19ch; }
-  .facts { background: var(--ink); padding: clamp(2.5rem, 5vw, 4rem) var(--pad); display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem clamp(1.5rem, 4vw, 4rem); }
-  .facts b { display: block; font: 900 clamp(2.6rem, 6vw, 5.5rem)/1 "Anybody", system-ui, sans-serif; font-stretch: 120%; letter-spacing: -.04em; }
-  .job b { font-weight: 600; } .job li + li { margin-top: .6rem; }
-  @media (max-width: 700px) { .facts { grid-template-columns: 1fr; } }
-</style>
+<link rel="stylesheet" href="site.css?v=cs1">
 </head>
 <body>
-<script src="site-data.js?v=studies4"></script>
-<script src="site.js"></script>
-<header class="case"><h1>The queue was there. Was it the right default?</h1><p><strong>Case study · Pilot</strong></p><p>I split printer installation and default selection between startup and sign-in, then checked what the driver actually showed.</p></header>
-<main><section class="work"><h2>Printer deployment with Group Policy</h2><div class="jobs">
+<noscript><nav class="plain" aria-label="Main"><a href="index.html">Jacob Engel</a><a href="case-studies.html">Case Studies</a><a href="index.html#projects">Projects</a><a href="index.html#labs">Labs</a><a href="index.html#experience">Experience</a><a href="Jacob-Engel-Resume.pdf">Résumé</a></nav></noscript>
+<script src="site-data.js?v=cs1"></script>
+<script src="site.js?v=cs1"></script>
+<header class="case long">
+  <p class="back"><a href="case-studies.html">All case studies</a></p>
+  <h1>The queue was there. Was it the right default?</h1><p>I split printer installation and default selection between startup and sign-in, then checked what the driver actually showed.</p>
+  <dl class="glance"><div><dt>Status</dt><dd>Pilot</dd></div><div><dt>Environment</dt><dd>Domain-joined Windows computers</dd></div><div><dt>My part</dt><dd>Deployment design and pilot, with AI help on the scripts</dd></div><div><dt>Tools</dt><dd>PowerShell, Group Policy, PrintUI</dd></div></dl>
+</header>
+<main><section class="work"><h2>Printer deployment with Group Policy</h2>
+  <figure class="diagram"><h3>At startup, as the computer</h3><ol class="flow"><li><b>Check the driver</b>Provider, version, INF filename and file hash.</li><li><b>Create what’s missing</b>Driver, port and queue.</li><li class="gate"><b>Read it back</b>Stop if the driver or port is wrong.</li><li><b>Restore settings</b>PrintUI applies the reference queue’s data.</li></ol><h3>At sign-in, as the user</h3><ol class="flow"><li><b>Wait for the queue</b>Stop with an error after a set time.</li><li class="gate"><b>Check the queue</b>Driver and port must match.</li><li><b>Set the default</b>In the user’s own profile.</li><li><b>Read it back</b>Confirm the default changed.</li></ol><figcaption>Two scripts, because installing a printer and choosing someone’s default run under different accounts.</figcaption></figure><div class="jobs">
 <article class="job"><h3>What a queue name leaves out</h3><div><p>I used PowerShell startup and logon scripts distributed through Group Policy to domain-joined Windows computers. A reference queue provided driver-specific printer data.</p><p>A queue with the expected name could still point to the wrong port or use a different driver. On a shared workstation a correct queue could also leave the next person printing to an unexpected default.</p></div></article>
 <article class="job"><h3>What runs at startup</h3><div><p>The startup code checks the staged package by provider, version, INF filename and file hash. It requires a unique match before registering the driver. It creates a missing port and queue, then reads the driver and port back before invoking PrintUI to restore reference data.</p><p>I also needed to restore a driver-specific option. A successful PrintUI return code told me the command finished. I still needed to see the value in Device Settings.</p></div></article>
 <article class="job"><h3>What runs at sign-in</h3><div><p>I kept privileged machine work at startup. The logon script can wait for the queue and act in the intended user profile. A fixed delay would waste time on ready machines and still fail on slow ones. A bounded wait gives me a point at which to stop and report a useful error.</p><p>The logon script checks the driver and port before asking Windows to set the default. Then it reads the default flag back in the current user’s session. That gives me separate places to look when installation succeeds but a user still prints to the wrong device.</p></div></article>
 <article class="job"><h3>What the pilot confirmed</h3><div><p>The site administrator checked the driver interface and confirmed the required setting. To test repeatability, I would change that option on a pilot machine, restart it and inspect the value again. I would also sign in with two test profiles and print a page from each. Those follow-up checks are still open.</p></div></article>
-<article class="job"><h3>Related work</h3><div><p><a href="https://github.com/jacobe-us/gpo-printer-deploy-template">View the public reference repository on GitHub</a></p></div></article>
+    <article class="job" id="related"><h3>Related</h3><div><ul><li><a href="https://github.com/jacobe-us/gpo-printer-deploy-template">Printer deployment template on GitHub</a></li><li><a href="group-policy-review.html">Reviewing Group Policy for reuse</a></li></ul></div></article>
   </div>
-  <p class="lead"><a href="index.html#projects">Back to projects</a></p>
 </section>
 </main>
 <footer><span>Jacob Engel, Minnesota</span><a href="mailto:jacobengel320@gmail.com">jacobengel320@gmail.com</a><a href="Jacob-Engel-Resume.pdf">Résumé</a><a href="https://www.linkedin.com/in/jacob-engel-system-administration/">LinkedIn</a><a href="https://github.com/jacobe-us">github.com/jacobe-us</a></footer>
