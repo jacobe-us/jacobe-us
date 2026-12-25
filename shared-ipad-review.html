@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shared iPad configuration review | Jacob Engel</title>
+<meta name="description" content="I traced enrollment, profile assignments and app licensing to find what a replacement iPad would receive.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..150,400..900&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<style>
+  .case { padding: clamp(2rem, 6vh, 4.5rem) var(--pad) clamp(3rem, 7vw, 6rem); }
+  .case { background: var(--pale); color: var(--ink); } .case :focus-visible { outline-color: var(--blue); }
+  .case h1 { font-size: clamp(2.3rem, 7vw, 7rem); font-weight: 900; font-stretch: 125%; line-height: .92; letter-spacing: -.045em; max-width: 14ch; }
+  .case > p { margin-top: 1.5rem; max-width: 58ch; font-size: clamp(1.125rem, 1.5vw, 1.3rem); line-height: 1.5; }
+  .case h1 { overflow-wrap: anywhere; font-size: clamp(1.85rem, 6vw, 6rem); line-height: 1.05; max-width: 19ch; }
+  .facts { background: var(--ink); padding: clamp(2.5rem, 5vw, 4rem) var(--pad); display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem clamp(1.5rem, 4vw, 4rem); }
+  .facts b { display: block; font: 900 clamp(2.6rem, 6vw, 5.5rem)/1 "Anybody", system-ui, sans-serif; font-stretch: 120%; letter-spacing: -.04em; }
+  .job b { font-weight: 600; } .job li + li { margin-top: .6rem; }
+  @media (max-width: 700px) { .facts { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<script src="site-data.js?v=studies4"></script>
+<script src="site.js"></script>
+<header class="case"><h1>What will the next iPad receive?</h1><p><strong>Case study · MDM review</strong></p><p>I traced enrollment, profile assignments and app licensing to find what a replacement iPad would receive.</p></header>
+<main><section class="work"><h2>Shared iPad configuration review</h2><div class="jobs">
+<article class="job"><h3>Start with a replacement</h3><div><p>A technician could look at a configured device and assume that every replacement would look the same. If someone targeted that device individually, the next tablet could enroll successfully without picking up the same restrictions. A similar gap exists between an app listed in a console and an app the device can actually install.</p><p>I reviewed Mosyle and Microsoft Intune configurations across separate environments. I followed the path from Apple School Manager to enrollment and then from device membership to restrictions and apps.</p></div></article>
+<article class="job"><h3>Read the assignment</h3><div><p>In Mosyle I built a matrix with profiles down one side and device groups across the top. I kept restrictions, web clips and application assignments separate.</p><p>A profile name suggested a group, but the assignment I could verify targeted an individual device. I recorded the actual target and left the intended group open for confirmation.</p></div></article>
+<article class="job"><h3>Separate the dependencies</h3><div><p>In Intune I checked supervision and user affinity alongside the Apple connections. I track enrollment synchronization, push certificate renewal and app licensing separately. An iPad can appear in inventory while an app still lacks a usable license.</p></div></article>
+<article class="job"><h3>Test with a spare</h3><div><p>I compared configuration records and assignments. I would next use an approved spare device, verify its enrollment profile and supervision, check group membership, install a licensed app and test a restriction. I would compare with an existing device and document any difference before expanding scope.</p><p>The review produced an assignment matrix and a follow-up list. I would need a fresh enrollment result before claiming a replacement device received the intended configuration.</p></div></article>
+<article class="job"><h3>Related work</h3><div><p><a href="https://github.com/jacobe-us/k12-mosyle-ipad-baseline">View the public reference repository on GitHub</a></p></div></article>
+  </div>
+  <p class="lead"><a href="index.html#projects">Back to projects</a></p>
+</section>
+</main>
+<footer><span>Jacob Engel, Minnesota</span><a href="mailto:jacobengel320@gmail.com">jacobengel320@gmail.com</a><a href="Jacob-Engel-Resume.pdf">Résumé</a><a href="https://www.linkedin.com/in/jacob-engel-system-administration/">LinkedIn</a><a href="https://github.com/jacobe-us">github.com/jacobe-us</a></footer>
+</body>
+</html>
