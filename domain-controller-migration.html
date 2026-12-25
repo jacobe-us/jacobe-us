@@ -8,25 +8,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..150,400..900&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css">
-<style>
-  .case { padding: clamp(2rem, 6vh, 4.5rem) var(--pad) clamp(3rem, 7vw, 6rem); }
-  .case { background: var(--pale); color: var(--ink); } .case :focus-visible { outline-color: var(--blue); }
-  .case h1 { font-size: clamp(2.3rem, 7vw, 7rem); font-weight: 900; font-stretch: 125%; line-height: .92; letter-spacing: -.045em; max-width: 14ch; }
-  .case > p { margin-top: 1.5rem; max-width: 58ch; font-size: clamp(1.125rem, 1.5vw, 1.3rem); line-height: 1.5; }
-  .case h1 { overflow-wrap: anywhere; font-size: clamp(1.85rem, 6vw, 6rem); line-height: 1.05; max-width: 19ch; }
-  .facts { background: var(--ink); padding: clamp(2.5rem, 5vw, 4rem) var(--pad); display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem clamp(1.5rem, 4vw, 4rem); }
-  .facts b { display: block; font: 900 clamp(2.6rem, 6vw, 5.5rem)/1 "Anybody", system-ui, sans-serif; font-stretch: 120%; letter-spacing: -.04em; }
-  .job b { font-weight: 600; } .job li + li { margin-top: .6rem; }
-  @media (max-width: 700px) { .facts { grid-template-columns: 1fr; } }
-</style>
+<link rel="stylesheet" href="site.css?v=cs1">
 </head>
 <body>
-<script src="site-data.js?v=dc2022"></script>
-<script src="site.js"></script>
-<header class="case">
+<noscript><nav class="plain" aria-label="Main"><a href="index.html">Jacob Engel</a><a href="case-studies.html">Case Studies</a><a href="index.html#projects">Projects</a><a href="index.html#labs">Labs</a><a href="index.html#experience">Experience</a><a href="Jacob-Engel-Resume.pdf">Résumé</a></nav></noscript>
+<script src="site-data.js?v=cs1"></script>
+<script src="site.js?v=cs1"></script>
+<header class="case long">
+  <p class="back"><a href="case-studies.html">All case studies</a></p>
   <h1>Moving all five FSMO roles to a new domain controller</h1>
   <p>I handled an after-hours Active Directory migration for a school with roughly 25–35 users and 25–30 devices. I moved the roles to a clean Windows Server 2022 installation and kept the original domain controller online for redundancy.</p>
+  <dl class="glance"><div><dt>Status</dt><dd>Production, at one school</dd></div><div><dt>Environment</dt><dd>Two physical servers, 25–35 users</dd></div><div><dt>My part</dt><dd>I did the migration myself, after hours</dd></div><div><dt>Tools</dt><dd>Windows Server 2022, PowerShell, Repadmin</dd></div></dl>
 </header>
 <main>
 <section class="facts" aria-label="Migration summary">
@@ -36,6 +28,7 @@
 </section>
 <section class="work">
   <h2>Windows Server 2022 migration</h2>
+  <figure class="diagram"><div class="swap"><div><h3>Before</h3><ul><li class="holds"><b>Original controller</b>Customized Windows image. Holds all five FSMO roles.</li><li class="soon"><b>Second server</b>Not in the domain yet.</li></ul></div><div><h3>After</h3><ul><li><b>Original controller</b>Still online and replicating. Holds no FSMO roles.</li><li class="holds"><b>New controller</b>Standard Windows Server 2022. Holds all five FSMO roles.</li></ul></div></div><figcaption>The dark box holds the roles. Both controllers replicate with each other after the move.</figcaption></figure>
   <div class="jobs">
     <article class="job" id="migration"><h3>Why I built a second server</h3><div>
       <p>I inherited a domain controller built from a heavily customized Windows Server image. I wanted the server holding the domain’s operations master roles to run a standard installation that would be easier to maintain.</p>
@@ -53,8 +46,8 @@
       <p>I can’t confirm that I took a system state backup before the migration. Next time I’d verify a recent backup and document the recovery steps before transferring any roles.</p>
       <p>I’d also save the role owners and replication results before and after the change, then test a workstation sign-in, DNS resolution and Group Policy processing before closing the maintenance window.</p>
     </div></article>
+    <article class="job" id="related"><h3>Related</h3><div><ul><li><a href="entra-writeback.html">Microsoft Entra password writeback</a></li><li><a href="servers.html#be-careful-with-domain-controllers">Notes: be careful with domain controllers</a></li><li><a href="active-directory.html">Try the Active Directory lab</a></li></ul></div></article>
   </div>
-  <p class="lead"><a href="index.html#projects">Back to projects</a></p>
 </section>
 </main>
 <footer><span>Jacob Engel, Minnesota</span><a href="mailto:jacobengel320@gmail.com">jacobengel320@gmail.com</a><a href="Jacob-Engel-Resume.pdf">Résumé</a><a href="https://www.linkedin.com/in/jacob-engel-system-administration/">LinkedIn</a><a href="https://github.com/jacobe-us">github.com/jacobe-us</a></footer>

@@ -8,16 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..150,400..900&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="site.css?v=cs1">
 <style>
-  .case { padding: clamp(2rem, 6vh, 4.5rem) var(--pad) clamp(3rem, 7vw, 6rem); }
-  .case { background: var(--pale); color: var(--ink); } .case :focus-visible { outline-color: var(--blue); }
-  .case h1 { font-size: clamp(2.3rem, 7vw, 7rem); font-weight: 900; font-stretch: 125%; line-height: .92; letter-spacing: -.045em; max-width: 14ch; }
-  .case > p { margin-top: 1.5rem; max-width: 58ch; font-size: clamp(1.125rem, 1.5vw, 1.3rem); line-height: 1.5; }
   .case h1 { max-width: 13ch; }
-  .facts { background: var(--ink); padding: clamp(2.5rem, 5vw, 4rem) var(--pad); display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem clamp(1.5rem, 4vw, 4rem); }
-  .facts b { display: block; font: 900 clamp(2.6rem, 6vw, 5.5rem)/1 "Anybody", system-ui, sans-serif; font-stretch: 120%; letter-spacing: -.04em; }
-  .job b { font-weight: 600; } .job li + li { margin-top: .6rem; }
   .case h1 { max-width: 15ch; }
   .find { margin-top: clamp(2rem, 5vw, 3.5rem); background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: clamp(1.1rem, 2.5vw, 2rem); max-width: 68rem; }
   .find h2 { font: 800 clamp(1.35rem, 2.4vw, 2rem)/1.1 "Anybody", system-ui, sans-serif; font-stretch: 112%; }
@@ -31,11 +24,14 @@
 </style>
 </head>
 <body>
-<script src="site-data.js"></script>
-<script src="site.js"></script>
+<noscript><nav class="plain" aria-label="Main"><a href="index.html">Jacob Engel</a><a href="case-studies.html">Case Studies</a><a href="index.html#projects">Projects</a><a href="index.html#labs">Labs</a><a href="index.html#experience">Experience</a><a href="Jacob-Engel-Resume.pdf">Résumé</a></nav></noscript>
+<script src="site-data.js?v=cs1"></script>
+<script src="site.js?v=cs1"></script>
 <header class="case">
+  <p class="back"><a href="case-studies.html">All case studies</a></p>
   <h1>VoIP inventory and targeted PoE recovery</h1>
   <p>After a brief internet outage, some of our older desk phones struggle to come back online. I can now look up the exact switch port powering an affected phone and remotely cycle Power over Ethernet (PoE) on that port. The other ports stay online.</p>
+  <dl class="glance"><div><dt>Status</dt><dd>Production, at one school</dd></div><div><dt>Environment</dt><dd>School phone system and a UniFi network</dd></div><div><dt>My part</dt><dd>Naming format, conflict rules and follow-up</dd></div><div><dt>Tools</dt><dd>UniFi, PoE, VLANs, MAC address matching</dd></div></dl>
   <div class="find" id="find"></div>
 </header>
 <main>
@@ -51,6 +47,7 @@
     <article class="job" id="how-it-works"><h3>How the list was made</h3><div><ol><li>Get the hardware (MAC) address, extension and user for every phone from the phone system.</li><li>Look for each address among the 441 devices in UniFi, the network console.</li><li>Record the IP address, switch, port and VLAN for each match.</li><li>Rename the phones in UniFi to one format, with the extension and the person’s name.</li><li>Flag anything that didn’t match or looked wrong.</li></ol><p>I set the naming format and decided which system to trust when names disagreed. An AI assistant did the matching and renaming in the browser, and checked each new name.</p></div></article>
     <article class="job" id="what-changed"><h3>What changed</h3><div><p>I use the list to find the affected phone’s port in UniFi and cycle PoE on that port alone. My coworkers sometimes use it for reference too.</p></div></article>
     <article class="job" id="whats-left"><h3>What’s left</h3><div><p>The list also showed me 12 phones I still need to look into:</p><ul><li><b>5 weren’t in UniFi at all.</b> They’re in the phone system, but the network has no record of them.</li><li><b>5 have no switch port listed.</b> They may be connected through a small switch that UniFi doesn’t manage.</li><li><b>2 have network details that disagree.</b> Their IP address belongs to a different VLAN than the one UniFi shows.</li></ul></div></article>
+    <article class="job" id="related"><h3>Related</h3><div><ul><li><a href="https://github.com/jacobe-us/k12-unifi-network-reference">UniFi network reference on GitHub</a></li><li><a href="student-vlan-design.html">Student network segmentation</a></li><li><a href="index.html#switch-lab">Try the interactive switch</a></li></ul></div></article>
   </div>
 </section>
 </main>

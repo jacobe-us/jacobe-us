@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Case studies | Jacob Engel</title>
+<meta name="description" content="Infrastructure and systems administration work in managed K-12 environments: hybrid identity, monitoring, domain controllers, networking and devices.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..150,400..900&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css?v=cs1">
+<style>
+  .case h1 { max-width: none; }
+  .pick { display: none; flex-wrap: wrap; gap: .5rem; margin-top: 2rem; } .js .pick { display: flex; }
+  .pick button { background: #d9deff; border: 0; border-radius: 7px; padding: .55rem 1rem; } .pick button:hover { background: #c3cbff; }
+  .pick button[aria-pressed=true] { background: var(--blue); color: #fff; }
+  .top3 { background: var(--ink); padding: clamp(1rem, 3vw, 2.5rem) var(--pad) clamp(2.5rem, 5vw, 4.5rem); }
+  .top3 article { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 1.5rem clamp(2rem, 5vw, 5rem); padding: clamp(2rem, 4vw, 3.5rem) 0; }
+  .top3 article + article { border-top: 2px solid #3a469f; }
+  .num { line-height: 1.4; max-width: 24ch; } .num b { display: block; font: 900 clamp(2.8rem, 6.2vw, 6rem)/1 "Anybody", system-ui, sans-serif; font-stretch: 115%; letter-spacing: -.04em; white-space: nowrap; margin-bottom: .5rem; }
+  .top3 h2 { font-size: clamp(1.6rem, 3.2vw, 2.9rem); font-weight: 800; font-stretch: 115%; line-height: 1.05; letter-spacing: -.02em; margin: .7rem 0 1.1rem; }
+  .top3 h2 a { text-decoration-thickness: 3px; text-underline-offset: 6px; }
+  .top3 dl { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: .6rem 1rem; max-width: 70ch; } .top3 dt { font-weight: 600; } .top3 dd { margin: 0; }
+  .with { color: #4a5287; } .top3 .with { color: #b9c2ff; margin-top: 1.1rem; } main .top3 :focus-visible { outline-color: #fff; }
+  .job h3 { max-width: 22ch; } .job h3 a { margin: 0; font-weight: inherit; } .job .status-tag { margin-top: .7rem; }
+  [hidden] { display: none !important; }
+  @media (max-width: 860px) { .top3 article { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 520px) { .top3 dl { grid-template-columns: 1fr; gap: 0; } .top3 dd { margin-bottom: .8rem; } }
+</style>
+</head>
+<body>
+<noscript><nav class="plain" aria-label="Main"><a href="index.html">Jacob Engel</a><a href="case-studies.html">Case Studies</a><a href="index.html#projects">Projects</a><a href="index.html#labs">Labs</a><a href="index.html#experience">Experience</a><a href="Jacob-Engel-Resume.pdf">Résumé</a></nav></noscript>
+<script src="site-data.js?v=cs1"></script>
+<script src="site.js?v=cs1"></script>
+<header class="case">
+  <h1>Case studies</h1>
+  <p>Infrastructure and systems administration work I’ve done for K-12 schools at a managed IT provider: what was wrong, what I changed and how I checked it. I’ve removed anything that would identify a school.</p>
+  <div class="pick" role="group" aria-label="Show case studies by area"><button type="button" data-area="" aria-pressed="true">All</button><button type="button" data-area="identity" aria-pressed="false">Identity and cloud</button><button type="button" data-area="servers" aria-pressed="false">Servers and monitoring</button><button type="button" data-area="networking" aria-pressed="false">Networking</button><button type="button" data-area="endpoints" aria-pressed="false">Endpoints</button><button type="button" data-area="automation" aria-pressed="false">Automation</button></div>
+  <p class="sr" id="count" role="status"></p>
+</header>
+<main>
+<section class="top3" aria-label="Featured case studies">
+  <article data-areas="identity automation">
+    <p class="num"><b>90 sec</b>per person, for both accounts with groups and licenses</p>
+    <div>
+      <p class="status-tag">Production</p>
+      <h2><a href="provisioning.html">Hybrid identity provisioning</a></h2>
+      <dl><dt>Problem</dt><dd>Every new person needed matching accounts in Active Directory and Google Workspace. By hand that took 5 to 7 minutes, before groups and licenses.</dd><dt>What I did</dt><dd>I designed a PowerShell workflow that creates both accounts turned off, checks them, then turns them on.</dd><dt>Result</dt><dd>10 people set up at one school, with no failed runs and nothing fixed by hand.</dd></dl>
+      <p class="with">PowerShell, GAM, Active Directory, Google Workspace</p>
+    </div>
+  </article>
+  <article data-areas="servers automation">
+    <p class="num"><b>82%</b>less time spent checking toner each week</p>
+    <div>
+      <p class="status-tag">Production</p>
+      <h2><a href="print-monitoring.html">Zabbix print monitoring</a></h2>
+      <dl><dt>Problem</dt><dd>Five copiers ran out of toner once or twice a month between them, and I was only on site three days a week.</dd><dt>What I did</dt><dd>I built a Zabbix server on hardware we already had, and a Python report that emails toner levels every weekday.</dd><dt>Result</dt><dd>Checks went from 21 minutes a week to under four. I saw no toner outages in the first five months, at no added cost.</dd></dl>
+      <p class="with">Zabbix, SNMP, Python, Ubuntu, VMware ESXi</p>
+    </div>
+  </article>
+  <article data-areas="servers identity">
+    <p class="num"><b>5 of 5</b>FSMO roles moved to a clean server</p>
+    <div>
+      <p class="status-tag">Production</p>
+      <h2><a href="domain-controller-migration.html">Windows Server 2022 domain controller migration</a></h2>
+      <dl><dt>Problem</dt><dd>I inherited a domain controller built from a heavily customized Windows image that was hard to maintain.</dd><dt>What I did</dt><dd>I built a second physical server from standard media, promoted it and moved every FSMO role with PowerShell after hours. Later I found and cleared a replication failure between the two.</dd><dt>Result</dt><dd>Both controllers are in service, and the last replication check showed no failures.</dd></dl>
+      <p class="with">Active Directory, Windows Server 2022, PowerShell, Repadmin</p>
+    </div>
+  </article>
+</section>
+<section class="work" id="more">
+  <h2>More case studies</h2>
+  <div class="jobs">
+    <article class="job" data-areas="identity"><div><h3><a href="entra-writeback.html">Microsoft Entra password writeback</a></h3><p class="status-tag">Pilot</p></div><div><p>Board members had to come to campus to change a password. I extended an existing Entra Connect setup so they can do it from home, and traced the first failed test to a restriction on the account itself. Two people are enrolled, and one has confirmed a remote change.</p><p class="with">Entra Connect Sync, SSPR, Active Directory</p></div></article>
+    <article class="job" data-areas="networking"><div><h3><a href="phone-inventory.html">VoIP inventory and targeted PoE recovery</a></h3><p class="status-tag">Production</p></div><div><p>Some desk phones don’t recover after an internet outage. 65 of the school’s 75 phones are now matched to an exact switch port, so I can restart one remotely while the rest of the switch stays up.</p><p class="with">UniFi, VoIP, PoE, VLANs</p></div></article>
+    <article class="job" data-areas="endpoints automation"><div><h3><a href="printer-deployment.html">Printer deployment with Group Policy</a></h3><p class="status-tag">Pilot</p></div><div><p>A printer could install correctly and still not be the user’s default. I split the work between a startup script and a sign-in script, and each one checks its own result. The pilot confirmed the required driver setting. Repeat tests are still open.</p><p class="with">PowerShell, Group Policy, PrintUI</p></div></article>
+    <article class="job" data-areas="endpoints servers"><div><h3><a href="group-policy-review.html">Reviewing Group Policy for reuse</a></h3><p class="status-tag">Configuration review</p></div><div><p>A second school needed Windows policies, but not every policy from the first one belonged there. I exported and sorted 92, and 64 are still being considered. Each still needs a pilot at the new site.</p><p class="with">Active Directory, Backup-GPO, gpresult</p></div></article>
+    <article class="job" data-areas="endpoints"><div><h3><a href="shared-ipad-review.html">Shared iPad configuration review</a></h3><p class="status-tag">Configuration review</p></div><div><p>Would a replacement iPad get the same setup as the one it replaced? I traced enrollment, profiles and app licenses in Mosyle and Intune, and found a profile assigned to one device instead of a group.</p><p class="with">Mosyle, Intune, Apple School Manager</p></div></article>
+    <article class="job" data-areas="networking"><div><h3><a href="student-vlan-design.html">Student network segmentation</a></h3><p class="status-tag">Architecture design</p></div><div><p>I designed a small pilot for moving students to their own VLAN. The test plan separates what the browser filter blocks from what the network blocks. It hasn’t been deployed.</p><p class="with">UniFi, VLANs, DHCP, DNS</p></div></article>
+  </div>
+</section>
+</main>
+<footer><span>Jacob Engel, Minnesota</span><a href="mailto:jacobengel320@gmail.com">jacobengel320@gmail.com</a><a href="Jacob-Engel-Resume.pdf">Résumé</a><a href="https://www.linkedin.com/in/jacob-engel-system-administration/">LinkedIn</a><a href="https://github.com/jacobe-us">github.com/jacobe-us</a></footer>
+<script>
+// Show one area at a time. Everything is in the page, so it reads fine without this.
+(() => {
+  document.documentElement.classList.add('js');
+  const items = [...document.querySelectorAll('[data-areas]')], buttons = [...document.querySelectorAll('.pick button')];
+  document.querySelector('.pick').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    buttons.forEach(x => x.setAttribute('aria-pressed', x === b));
+    items.forEach(i => { i.hidden = !!b.dataset.area && !i.dataset.areas.split(' ').includes(b.dataset.area); });
+    document.querySelectorAll('main > section').forEach(s => { s.hidden = !s.querySelector('[data-areas]:not([hidden])'); });
+    document.getElementById('count').textContent = `${items.filter(i => !i.hidden).length} case studies shown`;
+  });
+})();
+</script>
+</body>
+</html>

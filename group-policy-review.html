@@ -8,31 +8,30 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..150,400..900&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css">
-<style>
-  .case { padding: clamp(2rem, 6vh, 4.5rem) var(--pad) clamp(3rem, 7vw, 6rem); }
-  .case { background: var(--pale); color: var(--ink); } .case :focus-visible { outline-color: var(--blue); }
-  .case h1 { font-size: clamp(2.3rem, 7vw, 7rem); font-weight: 900; font-stretch: 125%; line-height: .92; letter-spacing: -.045em; max-width: 14ch; }
-  .case > p { margin-top: 1.5rem; max-width: 58ch; font-size: clamp(1.125rem, 1.5vw, 1.3rem); line-height: 1.5; }
-  .case h1 { overflow-wrap: anywhere; font-size: clamp(1.85rem, 6vw, 6rem); line-height: 1.05; max-width: 19ch; }
-  .facts { background: var(--ink); padding: clamp(2.5rem, 5vw, 4rem) var(--pad); display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem clamp(1.5rem, 4vw, 4rem); }
-  .facts b { display: block; font: 900 clamp(2.6rem, 6vw, 5.5rem)/1 "Anybody", system-ui, sans-serif; font-stretch: 120%; letter-spacing: -.04em; }
-  .job b { font-weight: 600; } .job li + li { margin-top: .6rem; }
-  @media (max-width: 700px) { .facts { grid-template-columns: 1fr; } }
-</style>
+<link rel="stylesheet" href="site.css?v=cs1">
 </head>
 <body>
-<script src="site-data.js?v=studies4"></script>
-<script src="site.js"></script>
-<header class="case"><h1>Which policies belong at another site?</h1><p><strong>Case study · Configuration review</strong></p><p>I organized policy backups into individual reviews so another technician could check scope and dependencies before reusing a policy.</p></header>
-<main><section class="work"><h2>Reviewing Group Policy for reuse</h2><div class="jobs">
+<noscript><nav class="plain" aria-label="Main"><a href="index.html">Jacob Engel</a><a href="case-studies.html">Case Studies</a><a href="index.html#projects">Projects</a><a href="index.html#labs">Labs</a><a href="index.html#experience">Experience</a><a href="Jacob-Engel-Resume.pdf">Résumé</a></nav></noscript>
+<script src="site-data.js?v=cs1"></script>
+<script src="site.js?v=cs1"></script>
+<header class="case long">
+  <p class="back"><a href="case-studies.html">All case studies</a></p>
+  <h1>Which policies belong at another site?</h1><p>I organized policy backups into individual reviews so another technician could check scope and dependencies before reusing a policy.</p>
+  <dl class="glance"><div><dt>Status</dt><dd>Configuration review, pilot still to come</dd></div><div><dt>Environment</dt><dd>One school’s Windows domain</dd></div><div><dt>My part</dt><dd>Exports, sorting and review pages</dd></div><div><dt>Tools</dt><dd>Backup-GPO, Group Policy reports, gpresult</dd></div></dl>
+</header>
+<main>
+<section class="facts" aria-label="Review summary">
+  <p><b>92</b>policies exported and sorted</p>
+  <p><b>64</b>still being considered for the second school</p>
+  <p><b>28</b>set aside as student, lab, test or outdated</p>
+</section>
+<section class="work"><h2>Reviewing Group Policy for reuse</h2><div class="jobs">
 <article class="job"><h3>A backup is only the start</h3><div><p>A technician could locate a backup and still have no practical answer to whether it belonged at another site. A recognizable name such as audit policy can cover several settings. A change appropriate for one computer group can have a different effect when linked higher in another domain.</p><p>Take an audit policy. I want to know which events it covers, where it was linked and which machines should receive it. A familiar display name answers none of those questions.</p></div></article>
 <article class="job"><h3>One record per policy</h3><div><p>I ran Backup-GPO across the source domain and organized documentation around readable policy names. I kept the configuration report distinct from the backup. The report helps me examine configured areas. The backup is the artifact I would need to evaluate for recovery.</p><p>I kept policy reviews granular. A single baseline imported as a unit would make it harder to explain which setting caused a change. A per-policy review also gives another administrator somewhere to record why a policy should stay out of a rollout.</p></div></article>
-<article class="job"><h3>How I classify a policy</h3><div><p>I separated policies still under consideration from inactive and archived entries. An active review means I’m considering that policy for reuse. It says nothing about what a particular workstation received.</p><p>If a report shows no settings, I check whether the export succeeded and whether the report covers the relevant extension before treating the policy as empty.</p></div></article>
+<article class="job"><h3>How I classify a policy</h3><div><p>I separated policies still under consideration from inactive and archived entries. Only teachers use Windows at the second school, so student and lab policies went into the inactive group. An active review means I’m considering that policy for reuse. It says nothing about what a particular workstation received.</p><p>If a report shows no settings, I check whether the export succeeded and whether the report covers the relevant extension before treating the policy as empty.</p></div></article>
 <article class="job"><h3>What I would test next</h3><div><p>I would compare the target groups, paths and OU links with the destination environment. Then I would run gpresult for both user and computer scope on a pilot machine and a control. A separate lab restore would test whether the backup is usable. The inventory is complete for the reviewed snapshot. A restore drill remains open.</p></div></article>
-<article class="job"><h3>Related work</h3><div><p><a href="https://github.com/jacobe-us/k12-gpo-baseline">View the public reference repository on GitHub</a></p></div></article>
+    <article class="job" id="related"><h3>Related</h3><div><ul><li><a href="https://github.com/jacobe-us/k12-gpo-baseline">Group Policy baseline on GitHub</a></li><li><a href="printer-deployment.html">Printer deployment with Group Policy</a></li><li><a href="active-directory.html">Try the Active Directory lab</a></li></ul></div></article>
   </div>
-  <p class="lead"><a href="index.html#projects">Back to projects</a></p>
 </section>
 </main>
 <footer><span>Jacob Engel, Minnesota</span><a href="mailto:jacobengel320@gmail.com">jacobengel320@gmail.com</a><a href="Jacob-Engel-Resume.pdf">Résumé</a><a href="https://www.linkedin.com/in/jacob-engel-system-administration/">LinkedIn</a><a href="https://github.com/jacobe-us">github.com/jacobe-us</a></footer>

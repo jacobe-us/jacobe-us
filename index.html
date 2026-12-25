@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jacob Engel | Systems and networks</title>
-<meta name="description" content="Jacob Engel works in systems and network administration for Minnesota charter schools. Projects, tools and seven interactive labs.">
+<meta name="description" content="Jacob Engel works in systems and network administration for Minnesota charter schools. Case studies, tools and seven interactive labs.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..150,400..900&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="site.css?v=cs1">
 <style>
   /* Opening */
   .hero { position: relative; display: grid; grid-template-columns: minmax(0, 45fr) minmax(0, 55fr); min-height: min(calc(100svh - 8rem), 60rem); padding-left: var(--pad); overflow: hidden; background: radial-gradient(70% 90% at 78% 45%, #4a5cff, var(--blue) 70%); }
@@ -58,7 +58,10 @@
 
   .sim { padding: clamp(4rem, 8vw, 7rem) var(--pad); }
   .sim h2, .past h2 { font-size: clamp(1.8rem, 3.8vw, 3.25rem); font-weight: 800; font-stretch: 115%; line-height: 1.02; letter-spacing: -.02em; }
-  .sim .lead { margin-bottom: 2rem; }
+  .sim .lead { margin-bottom: 2rem; max-width: 70ch; } .sim .lead a { text-underline-offset: 4px; } .try { font-size: clamp(1.4rem, 2.6vw, 2.2rem); font-weight: 800; font-stretch: 112%; line-height: 1.1; }
+  .tools { padding-top: 0; } .tools .job p a { display: inline; } .feature .lead-kind { display: table; color: var(--ink); margin-bottom: 1.5rem; } .tools .job h3 a { margin: 0; font-weight: inherit; } .rest { margin-top: clamp(2.5rem, 5vw, 4rem); max-width: 62ch; } .rest a { font-weight: 600; text-underline-offset: 4px; }
+  .all { display: inline-block; margin-top: 1.5rem; background: var(--blue); color: #fff; font-weight: 600; text-decoration: none; padding: .85rem 1.5rem; border-radius: 8px; } .all:hover { background: var(--ink); }
+  .cta + .cta { margin-left: .75rem; }
   .past { background: var(--ink); padding: clamp(4rem, 8vw, 6.5rem) var(--pad); display: grid; grid-template-columns: 1fr 1fr; gap: 3rem clamp(2rem, 6vw, 6rem); }
   .past h2 { margin-bottom: 1.25rem; } .past p + p { margin-top: .6rem; } .past .own { display: block; list-style: none; padding: 0; margin: 1.25rem 0 0; font-size: 1rem; } .past .own li + li { margin-top: .6rem; }
 .kind { font-weight: 600; margin-bottom: .3rem; }
@@ -135,33 +138,30 @@
 </style>
 </head>
 <body>
-<script src="site-data.js?v=studies4"></script>
-<script src="site.js"></script>
+<noscript><nav class="plain" aria-label="Main"><a href="index.html">Jacob Engel</a><a href="case-studies.html">Case Studies</a><a href="index.html#projects">Projects</a><a href="index.html#labs">Labs</a><a href="index.html#experience">Experience</a><a href="Jacob-Engel-Resume.pdf">Résumé</a></nav></noscript>
+<script src="site-data.js?v=cs1"></script>
+<script src="site.js?v=cs1"></script>
 
 <header class="hero">
   <div class="hero-text">
     <h1>Jacob<br>Engel</h1>
     <p class="role">IT field technician, systems and network administration</p>
     <p class="intro">I work for a managed IT provider that supports Minnesota charter schools. My work covers Active Directory, Google Workspace, networks and devices, and I use PowerShell to automate administrative tasks that repeat across schools.</p>
-    <p class="proof"><a href="provisioning.html">How I cut account setup from minutes to 90 seconds</a></p>
+    <p class="proof"><a href="case-studies.html">Read the case studies</a></p>
     <div class="now" id="now"></div>
   </div>
   <div class="stage"><img src="img/rack.webp" alt="An equipment rack holding a switch, servers, a laptop and a row of iPads"><canvas id="rack" aria-hidden="true"></canvas></div>
 </header>
 
 <main>
-<section class="feature" id="projects">
-  <h2 class="big" id="provisioning">200 accounts by hand. Then a script.</h2>
+<section class="feature" id="case-studies">
+  <p class="kind lead-kind">Case study, in production</p>
+  <h2 class="big" id="provisioning">Two accounts, both checked before either goes live.</h2>
   <div class="feature-in">
     <div>
-      <p>Before the script, more than 200 accounts were created manually in Active Directory and Google Workspace, at 5 to 7 minutes each. For 200 accounts, that’s roughly 17 to 23 hours, before group memberships and licenses.</p>
-      <p>I designed a PowerShell workflow that creates both accounts in about 90 seconds, groups and licenses included. It’s early: 10 people set up at one school so far, with no failed runs and nothing fixed by hand.</p>
-      <h3>What I decided, and why</h3>
-      <ul>
-        <li><b>Check both before enabling either.</b> New accounts stay disabled in Active Directory and suspended in Google until both are verified.</li>
-        <li><b>Record completed steps.</b> A journal lets an administrator resume an interrupted run instead of starting over.</li>
-        <li><b>Preview first.</b> A test mode shows the plan before anything changes.</li>
-      </ul>
+      <p>New staff and students needed matching accounts in Active Directory and Google Workspace. By hand that took 5 to 7 minutes per person, before groups and licenses.</p>
+      <p>I designed a PowerShell workflow that does all of it in about 90 seconds. Both accounts stay off until both pass a check, and a journal records each finished step.</p>
+      <p>It’s early: 10 people set up at one school so far, with no failed runs and nothing fixed by hand. I made the design decisions and used ChatGPT and Claude to help build and review the code.</p>
       <a class="cta" href="provisioning.html">Read the case study</a>
     </div>
     <div><p class="note">An illustration of how an interrupted run is designed to work. I haven’t tested recovery on the real script yet.</p><div class="run" id="run"></div></div>
@@ -169,22 +169,32 @@
 </section>
 
 <section class="work">
-  <h2>More projects</h2>
-  <p class="lead">These grew out of my work supporting K-12 schools. The public versions use sample configurations and leave out client information.</p>
+  <h2>More case studies</h2>
+  <p class="lead">Work I’ve done at the schools I support, with identifying details removed.</p>
   <div class="others">
-    <article id="domain-controller-migration"><h3><a href="domain-controller-migration.html">Windows Server 2022 domain controller migration</a></h3><p class="kind">Case study, two physical servers at one school</p><p>I promoted a new domain controller and transferred all five FSMO roles with PowerShell after hours. I kept the original controller online for redundancy.</p><p class="with">Active Directory, Windows Server, PowerShell, Repadmin</p></article>
-    <article id="entra-writeback"><h3><a href="entra-writeback.html">Microsoft Entra password writeback</a></h3><p class="kind">Case study, two board members at one school</p><p>I configured remote password changes for board members who rarely came to campus, then verified that the new password worked in on-premises Active Directory.</p><p class="with">Entra Connect Sync, Active Directory, SSPR</p></article>
-    <article id="print-monitoring"><h3><a href="print-monitoring.html">Zabbix print monitoring</a></h3><p class="kind">Case study, five school copiers</p><p>I cut weekly toner checks from 21 minutes to under four. We went from one or two toner outages a month to none in five months.</p><p class="with">Zabbix, SNMP, Python, Ubuntu</p></article>
-    <article id="phone-inventory"><h3><a href="phone-inventory.html">VoIP inventory and targeted PoE recovery</a></h3><p class="kind">Case study, in use at one school</p><p>I mapped desk phones to their UniFi switch ports so I can remotely power cycle an affected phone after an outage without restarting the switch.</p><p class="with">UniFi, VoIP, PoE, VLANs</p></article>
-    <article id="windows-security-baseline"><h3><a href="group-policy-review.html">Reviewing Group Policy for reuse</a></h3><p class="kind">Case study · Configuration review</p><p>I organized policy backups into individual reviews so another technician could check scope and dependencies before reusing a policy.</p><p class="with">Active Directory, Backup-GPO, gpresult</p></article>
-    <article id="network-assessment"><h3><a href="student-vlan-design.html">Student network segmentation</a></h3><p class="kind">Design study · Proposed pilot</p><p>I designed a pilot to distinguish browser filtering from network controls before moving students to a new VLAN.</p><p class="with">UniFi, VLANs, DHCP, DNS</p></article>
-    <article id="printer-deployment"><h3><a href="printer-deployment.html">Printer deployment with Group Policy</a></h3><p class="kind">Case study · Pilot</p><p>I split printer installation and default selection between startup and sign-in, then checked what the driver actually showed.</p><p class="with">PowerShell, Group Policy, PrintUI</p></article>
-    <article id="shared-ipad-baseline"><h3><a href="shared-ipad-review.html">Shared iPad configuration review</a></h3><p class="kind">Case study · MDM review</p><p>I traced enrollment, profile assignments and app licensing to find what a replacement iPad would receive.</p><p class="with">Mosyle, Microsoft Intune, Apple School Manager</p></article>
+    <article id="print-monitoring"><h3><a href="print-monitoring.html">Five months without a toner outage</a></h3><p class="kind">Production</p><p>Five copiers used to run out once or twice a month between them. I built a Zabbix server and a weekday Python report on hardware we already had, and cut weekly checks from 21 minutes to under four.</p><p class="with">Zabbix, SNMP, Python, Ubuntu, VMware ESXi</p></article>
+    <article id="domain-controller-migration"><h3><a href="domain-controller-migration.html">All five FSMO roles, moved after hours</a></h3><p class="kind">Production</p><p>I inherited a domain controller that was hard to maintain. I built a clean Windows Server 2022 machine, moved every role to it with PowerShell and kept the original online for redundancy.</p><p class="with">Active Directory, Windows Server 2022, PowerShell, Repadmin</p></article>
+  </div>
+  <p class="rest">Also written up: <a id="entra-writeback" href="entra-writeback.html">Microsoft Entra password writeback</a>, <a id="phone-inventory" href="phone-inventory.html">phone inventory and PoE recovery</a> and four more.</p>
+  <p><a class="all" href="case-studies.html">See all nine case studies</a></p>
+</section>
+
+<section class="work tools" id="projects">
+  <h2>Projects</h2>
+  <p class="lead">Scripts, templates and checklists on GitHub. I adapted them from school work and replaced the real configurations with samples.</p>
+  <div class="jobs">
+    <article class="job" id="provisioning-template"><h3><a href="https://github.com/jacobe-us/hybrid-school-user-provisioning-template">Hybrid user provisioning</a></h3><div><p>The PowerShell and GAM script, with a recovery guide and a test matrix for interrupted runs.</p><p>Case study: <a href="provisioning.html">Hybrid identity provisioning</a></p></div></article>
+    <article class="job" id="windows-security-baseline"><h3><a href="https://github.com/jacobe-us/k12-gpo-baseline">Group Policy baseline</a></h3><div><p>16 documented policy examples and a pilot procedure for checking what a computer or user really received.</p><p>Case study: <a href="group-policy-review.html">Reviewing Group Policy for reuse</a></p></div></article>
+    <article class="job" id="printer-deployment"><h3><a href="https://github.com/jacobe-us/gpo-printer-deploy-template">Printer deployment scripts</a></h3><div><p>A startup script that installs the printer and a sign-in script that sets the default.</p><p>Case study: <a href="printer-deployment.html">Printer deployment with Group Policy</a></p></div></article>
+    <article class="job" id="network-assessment"><h3><a href="https://github.com/jacobe-us/k12-unifi-network-reference">UniFi network reference</a></h3><div><p>A sample school network traced from Wi-Fi name to VLAN to firewall, with a worksheet for testing changes.</p><p>Case study: <a href="student-vlan-design.html">Student network segmentation</a></p></div></article>
+    <article class="job" id="shared-ipad-baseline"><h3><a href="https://github.com/jacobe-us/k12-mosyle-ipad-baseline">Shared iPad baseline</a></h3><div><p>Mosyle settings, audit checklists and renewal dates for shared school iPads.</p><p>Case study: <a href="shared-ipad-review.html">Shared iPad configuration review</a></p></div></article>
   </div>
 </section>
 
-<section class="sim" id="switch-lab" aria-label="Interactive network switch">
-    <h2>See what survives an uplink failure</h2>
+<section class="sim" id="labs">
+    <h2>Labs</h2>
+    <p class="lead">Simulations I built to practice and explain troubleshooting. Everything in them is made up, so you can break things: <a href="networking.html">Networking</a>, <a href="active-directory.html">Active Directory</a>, <a href="google-admin.html">Google Admin</a>, <a href="incident-response.html">Incident response</a>, <a href="mdm.html">Device management</a>, <a href="servers.html">Servers and cloud</a> and <a href="web-filtering.html">Web filtering</a>.</p>
+    <h3 class="try" id="switch-lab">Try this one: see what survives an uplink failure</h3>
     <p class="lead">Select a port to shut it down or change its VLANs. In this model, VLANs can’t talk to each other, each has its own DHCP range, and the servers and internet sit past the uplink on port 24.</p>
     <div class="switch" id="switch">
       <div class="label"><b>school-sw-01</b><span><span class="status"></span><span id="up"></span></span></div>
@@ -210,7 +220,7 @@
 
 <section class="past certs">
   <div id="experience"><h2>Experience</h2><p><b>IT field technician, managed IT provider, Minnesota. December 2024 to present.</b></p><p>Systems and network administration for K-12 charter schools, along with help desk tickets and on-site support.</p>
-    <ul class="own"><li><b>What I’m responsible for:</b> iPads, Macs, Windows computers and Chromebooks, from setup to retirement.</li><li><b>What I changed:</b> I moved schools to GAM, so Google Workspace can be managed from the command line, and pushed for legacy devices to be retired.</li><li><b>What I escalate:</b> E-Rate questions go to my supervisor.</li></ul>
+    <ul class="own"><li><b>What I work on:</b> Windows Server 2012 R2 to 2022, Active Directory, Microsoft 365 and Entra ID, Google Workspace, VMware ESXi, and UniFi networks across seven locations and more than 1,000 devices.</li><li><b>What I’m responsible for:</b> iPads, Macs, Windows computers and Chromebooks, from setup to retirement.</li><li><b>What I changed:</b> I moved schools to GAM, so Google Workspace can be managed from the command line, and pushed for legacy devices to be retired.</li><li><b>What I escalate:</b> E-Rate questions go to my supervisor.</li></ul>
     <p class="proof"><a href="Jacob-Engel-Resume.pdf">Download my résumé</a></p></div>
   <div id="certifications"><h2>Certifications</h2><ul><li>CompTIA A+</li><li>CompTIA Network+</li><li>CompTIA Security+</li><li>AWS Certified Cloud Practitioner</li></ul><p class="next">Currently preparing for AZ-104, Microsoft Azure Administrator.</p></div>
 </section>

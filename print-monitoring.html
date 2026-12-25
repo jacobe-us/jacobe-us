@@ -8,16 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..150,400..900&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="site.css?v=cs1">
 <style>
-  .case { padding: clamp(2rem, 6vh, 4.5rem) var(--pad) clamp(3rem, 7vw, 6rem); }
-  .case { background: var(--pale); color: var(--ink); } .case :focus-visible { outline-color: var(--blue); }
-  .case h1 { font-size: clamp(2.3rem, 7vw, 7rem); font-weight: 900; font-stretch: 125%; line-height: .92; letter-spacing: -.045em; max-width: 14ch; }
-  .case > p { margin-top: 1.5rem; max-width: 58ch; font-size: clamp(1.125rem, 1.5vw, 1.3rem); line-height: 1.5; }
   .case h1 { max-width: 13ch; }
-  .facts { background: var(--ink); padding: clamp(2.5rem, 5vw, 4rem) var(--pad); display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem clamp(1.5rem, 4vw, 4rem); }
-  .facts b { display: block; font: 900 clamp(2.6rem, 6vw, 5.5rem)/1 "Anybody", system-ui, sans-serif; font-stretch: 120%; letter-spacing: -.04em; }
-  .job b { font-weight: 600; } .job li + li { margin-top: .6rem; }
   .mail { margin-top: clamp(2rem, 5vw, 3.5rem); background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: clamp(1.1rem, 2.5vw, 2rem); max-width: 68rem; }
   .mail h2 { font: 800 clamp(1.35rem, 2.4vw, 2rem)/1.1 "Anybody", system-ui, sans-serif; font-stretch: 112%; }
   .mail .sum { margin: .5rem 0 1.25rem; min-height: 1.5em; }
@@ -37,11 +30,14 @@
 </style>
 </head>
 <body>
-<script src="site-data.js"></script>
-<script src="site.js"></script>
+<noscript><nav class="plain" aria-label="Main"><a href="index.html">Jacob Engel</a><a href="case-studies.html">Case Studies</a><a href="index.html#projects">Projects</a><a href="index.html#labs">Labs</a><a href="index.html#experience">Experience</a><a href="Jacob-Engel-Resume.pdf">Résumé</a></nav></noscript>
+<script src="site-data.js?v=cs1"></script>
+<script src="site.js?v=cs1"></script>
 <header class="case">
+  <p class="back"><a href="case-studies.html">All case studies</a></p>
   <h1>Five months without a toner outage</h1>
   <p>Five school copiers used to run out of toner once or twice a month between them. I built a weekday report with Zabbix and Python so I could spot missed shipments before leaving campus.</p>
+  <dl class="glance"><div><dt>Status</dt><dd>Production, at one school</dd></div><div><dt>Environment</dt><dd>Five copiers, VMware ESXi and Microsoft 365</dd></div><div><dt>My part</dt><dd>Proposed it, built it and run it</dd></div><div><dt>Tools</dt><dd>Zabbix, SNMP, MySQL, Python, Ubuntu</dd></div></dl>
   <div class="mail" id="mail"></div>
 </header>
 <main>
@@ -52,6 +48,7 @@
 </section>
 <section class="work">
   <h2>Why I built it, and where it stands</h2>
+  <figure class="diagram"><ol class="flow"><li><b>Five copiers</b>Toner levels and page counters</li><li><b>Zabbix and MySQL</b>Reads each copier over SNMP. Runs in an Ubuntu VM on the existing host.</li><li><b>Python script</b>Weekdays at 3:45 PM. Reads the latest values from the Zabbix API.</li><li><b>Microsoft 365</b>Sends one color-coded email.</li><li class="gate"><b>IT support</b>I act on anything at 30% or below before I leave.</li></ol><figcaption>The path from a copier to my inbox. The server ping checks use the same Zabbix server but aren’t part of the email.</figcaption></figure>
   <div class="jobs">
     <article class="job" id="the-problem"><h3>The problem</h3><div><p>I was on site three days a week. Most staff didn’t know how to replace a cartridge, so a copier could sit idle for a full day. Black toner ran out most often.</p><p>Automatic shipments sometimes fell through. I needed time to call the supplier or leave a replacement by the copier before heading home.</p></div></article>
     <article class="job" id="what-changed"><h3>What changed</h3><div><p>I used to spend seven minutes checking five web interfaces on each of my three on-site days. Now I spend about 45 seconds reviewing one email each weekday. That takes my weekly review time from 21 minutes to 3 minutes and 45 seconds.</p><p>I’ve caught missed shipments and replaced or staged cartridges before leaving. In the first five months, I saw no toner-related outages.</p></div></article>
@@ -61,6 +58,7 @@
     <article class="job" id="keeping-it-safe"><h3>Passwords and backups</h3><div><p>The script has no passwords in it. It reads them from a separate settings file on the server, so the code can be stored in GitHub without them.</p><p>The script, its schedule and the steps to restore it are saved in a private repository.</p></div></article>
     <article class="job" id="what-it-doesnt-do"><h3>What it doesn’t do yet</h3><div><ul><li><b>Warn right away.</b> If toner drops just after the email goes out, the next report could be Monday.</li><li><b>Report a copier that’s offline.</b> The email can show an old reading without warning me that a copier stopped responding.</li><li><b>Report its own failure.</b> If the script or the server stops, the only sign is that the email doesn’t arrive.</li></ul></div></article>
     <article class="job" id="still-deciding"><h3>What I’m still deciding</h3><div><p>Zabbix can send its own alerts, which could cover the gaps above. I haven’t decided whether to move the toner warnings there or keep the script.</p></div></article>
+    <article class="job" id="related"><h3>Related</h3><div><ul><li><a href="phone-inventory.html">VoIP inventory and targeted PoE recovery</a></li><li><a href="servers.html">Try the servers and cloud lab</a></li></ul></div></article>
   </div>
 </section>
 </main>
