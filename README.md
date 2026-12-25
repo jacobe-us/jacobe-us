@@ -4,6 +4,8 @@ I work for a managed IT provider in Minnesota, primarily supporting K–12 chart
 
 A lot of my PowerShell work starts with a task I've had to repeat at more than one school.
 
+I write up the production work, including what went wrong and what’s still untested, in my [case studies](https://jacobe-us.github.io/jacobe-us/case-studies.html).
+
 ## What I've been working on
 
 - [Creating staff and student accounts](https://github.com/jacobe-us/hybrid-school-user-provisioning-template). If the AD account gets created and Google Workspace fails, where do you pick back up? The script records the last completed step and checks both accounts before activation. Here's [how to resume a run](https://github.com/jacobe-us/hybrid-school-user-provisioning-template/blob/main/docs/recovery.md).
