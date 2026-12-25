@@ -1,4 +1,4 @@
-// Menu and search content. Add a line here when you add a page, project or section.
+// Menu and search content. To add a case study, see docs/adding-a-case-study.md.
 // Labs: file name: [title, description, [sections], [notes]]
 const LABS = {
  "networking": [
@@ -271,19 +271,30 @@ const LABS = {
  ]
 };
 
+// Case studies, in reading order: [file, title, status, areas, extra search words]
+// Search and the previous/next links come from this list.
+const STUDIES = [
+ ["provisioning.html", "Hybrid identity provisioning", "Production", "identity automation", "account provisioning Active Directory AD Google Workspace PowerShell GAM GAM7 script 90 seconds accounts groups licenses journal recovery onboarding"],
+ ["print-monitoring.html", "Zabbix print monitoring", "Production", "servers automation", "Zabbix SNMP Python Ubuntu Linux VMware ESXi MySQL copier printer toner levels page counts weekday email report PaperCut ICMP ping servers monitoring"],
+ ["domain-controller-migration.html", "Windows Server 2022 domain controller migration", "Production", "servers identity", "Active Directory AD DS FSMO roles PowerShell domain controller promotion replication repadmin KCC DNS"],
+ ["entra-writeback.html", "Microsoft Entra password writeback", "Pilot", "identity", "Entra Connect Sync Azure AD Active Directory hybrid identity cloud SSPR self-service password reset remote board members Microsoft 365 A3 security group SMS Authenticator"],
+ ["phone-inventory.html", "VoIP inventory and targeted PoE recovery", "Production", "networking", "UniFi VoIP desk phones MAC address switch port PoE VLAN power cycle restart outage"],
+ ["printer-deployment.html", "Printer deployment with Group Policy", "Pilot", "endpoints automation", "PowerShell GPO startup script logon script driver queue port PrintUI default printer"],
+ ["group-policy-review.html", "Reviewing Group Policy for reuse", "Configuration review", "endpoints servers", "Active Directory GPO Backup-GPO gpresult policy baseline"],
+ ["shared-ipad-review.html", "Shared iPad configuration review", "Configuration review", "endpoints", "MDM Mosyle Microsoft Intune Apple School Manager enrollment profiles app licenses"],
+ ["student-vlan-design.html", "Student network segmentation", "Architecture design", "networking", "UniFi VLANs DHCP DNS SSID web filtering Chromebook iPad proposed pilot"]
+];
+
 // Search: [title, text to search, link, kind]
 const SEARCH = [
+ ["Case studies", "production work projects infrastructure problems outcomes portfolio", "case-studies.html", "Work"],
+ ["Hybrid user provisioning template", "PowerShell GAM Active Directory Google Workspace script recovery guide GitHub repository", "index.html#provisioning-template", "Project"],
+ ["Group Policy baseline", "GPO examples pilot procedure Windows security baseline GitHub repository", "index.html#windows-security-baseline", "Project"],
+ ["Group Policy printer deployment template", "PowerShell startup script logon script Ricoh GitHub repository", "index.html#printer-deployment", "Project"],
+ ["UniFi network reference", "network assessment VLAN SSID firewall change worksheet GitHub repository", "index.html#network-assessment", "Project"],
+ ["Mosyle iPad baseline", "shared iPad MDM audit checklist GitHub repository", "index.html#shared-ipad-baseline", "Project"],
  ["Résumé", "resume cv download pdf experience", "Jacob-Engel-Resume.pdf", "Work"],
  ["Email Jacob", "contact hire message jacobengel320@gmail.com", "mailto:jacobengel320@gmail.com", "Work"],
- ["Account provisioning case study", "Active Directory and Google Workspace PowerShell GAM script. 90 seconds instead of 5 to 7 minutes. Recovery journal, results, limits. 200 manual accounts, 10 people so far.", "provisioning.html", "Project"],
- ["Windows Server 2022 domain controller migration", "Active Directory AD DS FSMO roles PowerShell domain controller promotion replication repadmin DNS migration case study", "domain-controller-migration.html", "Project"],
- ["Microsoft Entra password writeback", "Entra Connect Sync Azure AD Active Directory hybrid identity SSPR self-service password reset password change remote board members Microsoft 365 A3 security group SMS Authenticator case study", "entra-writeback.html", "Project"],
- ["Zabbix print monitoring case study", "Zabbix SNMP Python Ubuntu copier printer toner levels page counts meter weekday email report PaperCut MySQL", "print-monitoring.html", "Project"],
- ["VoIP inventory and targeted PoE recovery", "networking UniFi VoIP desk phones MAC address switch port PoE VLAN power cycle restart outage case study", "phone-inventory.html", "Project"],
- ["Reviewing Group Policy for reuse", "Case study · Configuration review I organized policy backups into individual reviews so another technician could check scope and dependencies before reusing a policy. Active Directory, Backup-GPO, gpresult", "group-policy-review.html", "Project"],
- ["Student network segmentation", "Design study · Proposed pilot I designed a pilot to distinguish browser filtering from network controls before moving students to a new VLAN. UniFi, VLANs, DHCP, DNS", "student-vlan-design.html", "Project"],
- ["Printer deployment with Group Policy", "Case study · Pilot I split printer installation and default selection between startup and sign-in, then checked what the driver actually showed. PowerShell, Group Policy, PrintUI", "printer-deployment.html", "Project"],
- ["Shared iPad configuration review", "Case study · MDM review I traced enrollment, profile assignments and app licensing to find what a replacement iPad would receive. Mosyle, Microsoft Intune, Apple School Manager", "shared-ipad-review.html", "Project"],
  ["Experience", "IT field technician at a managed IT provider, systems and network administration for K-12 charter schools", "index.html#experience", "Work"],
  ["Certifications", "CompTIA A+ Network+ Security+ AWS Certified Cloud Practitioner AZ-104 Azure", "index.html#certifications", "Work"],
  ["Interactive switch", "24 port switch, VLANs, trunks, uplink, shutdown, Cisco IOS", "index.html#switch-lab", "Lab: Networking"],
@@ -350,3 +361,4 @@ const SEARCH = [
  ["Handling a request to unblock", "Get the exact address and who needs it Find the rule that blocked it Open the site yourself and look at the ads and links Allow the smallest thing that works, for the smallest group Set a date to review it", "web-filtering.html#handling-a-request-to-unblock", "Notes: Web filtering"],
  ["Alerts need a person", "A filter can flag repeated attempts to reach a proxy, or something more serious. Decide before launch who gets each kind of alert, including on weekends. IT should make sure alerts arrive. Counselors and administrators should be the ones who act on them.", "web-filtering.html#alerts-need-a-person", "Notes: Web filtering"]
 ];
+STUDIES.forEach(([file, title, status, , words]) => SEARCH.push([title, `${words} ${status} case study`, file, 'Case study']));

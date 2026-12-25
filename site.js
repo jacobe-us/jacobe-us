@@ -2,29 +2,39 @@
 (() => {
   const here = location.pathname.split('/').pop() || 'index.html';
   const home = here === 'index.html' ? '' : 'index.html';
+  const study = STUDIES.findIndex(s => s[0] === here);
+  const now = here === 'case-studies.html' ? ' aria-current="page"' : study >= 0 ? ' aria-current="true"' : '';
   const list = items => `<ul>${items.map(([t, u]) => `<li><a href="${u}">${t}</a></li>`).join('')}</ul>`;
   document.body.insertAdjacentHTML('afterbegin', `
   <a class="skip" href="#main">Skip to content</a>
   <div class="site-top">
     <a class="name" href="index.html">Jacob Engel</a>
     <form class="search" role="search">
-      <input id="search" type="text" placeholder="Search projects, labs and notes" aria-label="Search projects, labs and notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list" autocomplete="off">
+      <input id="search" type="text" placeholder="Search case studies, labs and notes" aria-label="Search case studies, labs and notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list" autocomplete="off">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
       <div id="results" role="listbox" aria-label="Search results" hidden></div>
     </form>
-    <nav aria-label="Main"><a href="${home}#projects">Projects</a><a href="${home}#experience">Experience</a><a href="Jacob-Engel-Resume.pdf">Résumé</a><a href="https://github.com/jacobe-us">GitHub</a></nav>
+    <nav aria-label="Main"><a href="case-studies.html"${now}>Case Studies</a><a href="${home}#projects">Projects</a><a href="${home}#labs">Labs</a><a href="${home}#experience">Experience</a><a href="Jacob-Engel-Resume.pdf">Résumé</a></nav>
     <button class="labs-button" aria-expanded="false" aria-controls="labs-bar">Menu</button>
   </div>
-  <nav class="labs-bar" id="labs-bar" aria-label="Labs"><ul>${Object.entries(LABS).map(([k, [title, text, tries, notes]]) => `
+  <nav class="labs-bar" id="labs-bar" aria-label="Labs and site menu"><ul>
+    <li class="small-only"><a class="tab" href="index.html">Home</a></li><li class="small-only"><a class="tab" href="case-studies.html"${now}>Case Studies</a></li><li class="small-only"><a class="tab" href="${home}#projects">Projects</a></li><li class="small-only"><a class="tab" href="${home}#experience">Experience</a></li><li class="small-only"><a class="tab" href="Jacob-Engel-Resume.pdf">Résumé</a></li>
+    <li class="bar-label">Labs</li>${Object.entries(LABS).map(([k, [title, text, tries, notes]]) => `
     <li data-lab="${k}"><a class="tab" href="${k}.html"${here === k + '.html' ? ' aria-current="page"' : ''}>${title}</a><button class="more" aria-expanded="false" aria-controls="mega-${k}" aria-label="What’s in ${title}"></button>
       <div class="mega" id="mega-${k}"><div class="mega-in">
         <a class="mega-pic" href="${k}.html" tabindex="-1" aria-hidden="true"><img src="img/${k}.webp" alt="" loading="lazy"></a>
         <div><p class="mega-title">${title}</p><p>${text}</p><a class="mega-go" href="${k}.html">Open the lab</a></div>
         <div><p class="mega-head">Try it</p>${list(tries)}</div>
         <div><p class="mega-head">Read the notes</p>${list(notes)}</div>
-      </div></div></li>`).join('')}<li class="small-only"><a class="tab" href="${home}#projects">Projects</a></li><li class="small-only"><a class="tab" href="${home}#experience">Experience</a></li><li class="small-only"><a class="tab" href="Jacob-Engel-Resume.pdf">Résumé</a></li><li class="small-only"><a class="tab" href="https://github.com/jacobe-us">GitHub</a></li></ul></nav>
+      </div></div></li>`).join('')}</ul></nav>
   <div class="scrim" aria-hidden="true"></div>`);
-  document.addEventListener('DOMContentLoaded', () => { document.querySelector('main').id = 'main'; });
+  document.addEventListener('DOMContentLoaded', () => { document.querySelector('main').id = 'main'; document.querySelectorAll('pre').forEach(p => { p.tabIndex = 0; }); });
+
+  // Previous and next links at the end of each case study
+  if (study >= 0) document.addEventListener('DOMContentLoaded', () => {
+    const link = (s, word) => s ? `<a href="${s[0]}" rel="${word === 'Next' ? 'next' : 'prev'}"><span>${word}</span>${s[1]}</a>` : '<i></i>';
+    document.querySelector('main').insertAdjacentHTML('beforeend', `<nav class="turn" aria-label="More case studies">${link(STUDIES[study - 1], 'Previous')}${link(STUDIES[study + 1], 'Next')}</nav>`);
+  });
 
   // Labs bar: opens on hover or keyboard focus, closes on Escape
   const bar = document.getElementById('labs-bar'), tabs = [...bar.querySelectorAll('li[data-lab]')];
@@ -62,7 +72,7 @@
       const words = q.split(/\s+/), t = r[0].toLowerCase(), text = (r[1] + ' ' + r[3]).toLowerCase(), all = t + ' ' + text;
       if (!words.every(w => all.includes(w))) return 0;
       const phrase = t === q ? 40 : t.includes(q) ? 24 : text.includes(q) ? 10 : 0;
-      return phrase + words.reduce((n, w) => n + (t.includes(w) ? 3 : 1), 0) + { Project: 6, Work: 5, Lab: 4 }[r[3]] || phrase + words.reduce((n, w) => n + (t.includes(w) ? 3 : 1), 0);
+      return phrase + words.reduce((n, w) => n + (t.includes(w) ? 3 : 1), 0) + { 'Case study': 7, Project: 6, Work: 5, Lab: 4 }[r[3]] || phrase + words.reduce((n, w) => n + (t.includes(w) ? 3 : 1), 0);
     }));
     hits = !typed ? [] : SEARCH.map(r => [score(r), r]).filter(h => h[0]).sort((a, b) => b[0] - a[0]).slice(0, 7).map(h => h[1]);
     at = hits.length ? 0 : -1;
