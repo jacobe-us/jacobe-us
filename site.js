@@ -26,3 +26,4 @@ if(notes.length){
  label()
  document.querySelector('article').prepend(btn)
 }
+

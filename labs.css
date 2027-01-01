@@ -56,3 +56,4 @@
 #lab .checks dd.warn{color:var(--warn)}
 @media(max-width:539px){#lab .route{display:block;list-style:decimal;padding-left:24px}#lab .route li+li:before{content:none}#lab .school-grid>.well{grid-row:1}}
 @container(min-width:836px){#lab .school-grid>.well{grid-column:2;grid-row:1}#lab .school-grid>div:last-child{grid-column:1;grid-row:1}}
+

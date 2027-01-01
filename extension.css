@@ -14,3 +14,4 @@ nav details div{min-width:168px}
 [hidden]{display:none!important}
 @media(max-width:700px){.controls{display:block}.controls #count{margin:1rem 0}.article aside:has(.credit) img{max-height:190px}.morework{gap:.7rem}.controls label{display:block;margin-bottom:1rem}}
 @media print{.controls,.notes,button{display:none!important}.prose pre{white-space:pre-wrap;color:black;background:white}}
+
