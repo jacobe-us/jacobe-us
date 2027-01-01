@@ -274,6 +274,7 @@ const LABS = {
 // Case studies, in reading order: [file, title, status, areas, extra search words]
 // Search and the previous/next links come from this list.
 const STUDIES = [
+ ["chromebook-cleanup.html", "Reconciling Chromebook inventory across Google Admin and UniFi", "Production work \u00b7 Inventory reconciliation", "endpoints networking", "Chromebook asset cleanup duplicate IDs Google Admin GAM UniFi MAC address Ethernet Wi-Fi adapter CSV organizational units inventory reconciliation"],
  ["student-wifi-migration.html", "Moving student Wi-Fi behind an inline filter", "Wi-Fi migrated \u00b7 Isolation tests pending", "networking", "UniFi wireless segmentation rollback filtering baseline bridge VLAN DHCP DNS winter break"],
  ["provisioning.html", "Hybrid identity provisioning", "Production", "identity automation", "account provisioning Active Directory AD Google Workspace PowerShell GAM GAM7 script 90 seconds accounts groups licenses journal recovery onboarding"],
  ["print-monitoring.html", "Zabbix print monitoring", "Production", "servers automation", "Zabbix SNMP Python Ubuntu Linux VMware ESXi MySQL copier printer toner levels page counts weekday email report PaperCut ICMP ping servers monitoring"],
