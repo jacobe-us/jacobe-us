@@ -3,12 +3,26 @@ const f=document.querySelector('#tools');if(!f)return
 const all=[...document.querySelectorAll('.entry')],fields=[...f.querySelectorAll('input,select')],params=new URLSearchParams(location.search)
 f.hidden=false
 for(const e of fields)e.value=params.get(e.id)||''
+// Preserve hyphenated searches while accepting nonbreaking hyphens.
+const normalize = text => text.toLowerCase().replace(/[‑–]/g, '-')
+const searchIndex = all.map(card => {
+ const text = normalize([...card.querySelectorAll('small,h3,p')].map(node => node.textContent).join(' ') + ' ' + card.dataset.keys)
+ return {card, text}
+})
 function update(){
  const [q,t,w]=fields.map(e=>e.value.trim()),active=!!(q||t||w)
  let count=0
- for(const a of all){
- const corpus=(a.innerText+' '+a.textContent+' '+a.dataset.keys).toLowerCase().replace(/‑/g,'-')
- a.hidden=!!((t&&a.dataset.topic!==t)||(w&&a.dataset.type!==w)||!q.toLowerCase().replace(/‑/g,'-').split(/\s+/).every(x=>x==='ad'?/\bad\b|active directory/.test(corpus):corpus.includes(x)))
+ const terms = normalize(q).split(/\s+/).filter(Boolean)
+ const tests = terms.map(term => {
+  if (term === 'ad') return /\bad\b|active directory/
+  // Treat input literally and only match at the start of a word.
+  const literal = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return new RegExp('(?:^|[^a-z0-9])' + literal)
+ })
+ for(const {card: a, text} of searchIndex){
+  a.hidden = !!((t && a.dataset.topic !== t) ||
+                (w && a.dataset.type !== w) ||
+                !tests.every(test => test.test(text)))
  if(!a.hidden)count++
  }
  f.querySelector('output').textContent=count+' result'+(count===1?'':'s')
