@@ -274,6 +274,7 @@ const LABS = {
 // Case studies, in reading order: [file, title, status, areas, extra search words]
 // Search and the previous/next links come from this list.
 const STUDIES = [
+ ["student-wifi-migration.html", "Moving student Wi-Fi behind an inline filter", "Wi-Fi migrated \u00b7 Isolation tests pending", "networking", "UniFi wireless segmentation rollback filtering baseline bridge VLAN DHCP DNS winter break"],
  ["provisioning.html", "Hybrid identity provisioning", "Production", "identity automation", "account provisioning Active Directory AD Google Workspace PowerShell GAM GAM7 script 90 seconds accounts groups licenses journal recovery onboarding"],
  ["print-monitoring.html", "Zabbix print monitoring", "Production", "servers automation", "Zabbix SNMP Python Ubuntu Linux VMware ESXi MySQL copier printer toner levels page counts weekday email report PaperCut ICMP ping servers monitoring"],
  ["domain-controller-migration.html", "Windows Server 2022 domain controller migration", "Production", "servers identity", "Active Directory AD DS FSMO roles PowerShell domain controller promotion replication repadmin KCC DNS"],
@@ -287,6 +288,7 @@ const STUDIES = [
 
 // Search: [title, text to search, link, kind]
 const SEARCH = [
+ ["Matching Chromebooks to UniFi clients", "Chromebook reconciliation GAM Google Admin UniFi MAC address inventory duplicate asset ID CSV offline PowerShell", "chromeos-inventory.html", "Project"],
  ["Case studies", "production work projects infrastructure problems outcomes portfolio", "case-studies.html", "Work"],
  ["Hybrid user provisioning template", "PowerShell GAM Active Directory Google Workspace script recovery guide GitHub repository", "index.html#provisioning-template", "Project"],
  ["Group Policy baseline", "GPO examples pilot procedure Windows security baseline GitHub repository", "index.html#windows-security-baseline", "Project"],

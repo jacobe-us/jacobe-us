@@ -1,0 +1,3 @@
+normalizedAssetId,olderSerial,newerSerial,olderLastSync,newerLastEnrolled,result,reason
+CART - 03,SAMPLE0006,SAMPLE0007,2030-12-10,2030-12-01,REVIEW,Older device synced after the newer one was enrolled
+MEDIA - 01,SAMPLE0004,SAMPLE0005,2030-05-20,2030-08-15,LIKELY_REPLACEMENT,Older device stopped syncing before the newer one was enrolled

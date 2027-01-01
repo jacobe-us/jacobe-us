@@ -1,0 +1,12 @@
+measure,count
+ChromeOS records,15
+UniFi entries,13
+Duplicate asset IDs,2
+Devices sharing an asset ID,4
+Asset ID corrections suggested,2
+UniFi entries with a suggested name,5
+Devices behind those entries,4
+Shared addresses,1
+Devices with no address,1
+Devices with an address but not in UniFi,2
+Live changes made,0
